@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { BriefcaseBusiness, Mail, MapPin, Sparkles } from 'lucide-react';
+import { TopoLayer } from '@/src/components/background/TopoLayer';
 import { Reveal } from '@/src/components/shared/Reveal';
 import { SectionHeading } from '@/src/components/shared/SectionHeading';
 import { SkillsEducation } from '@/src/components/sections/SkillsEducation';
@@ -59,7 +60,7 @@ function QuickReference() {
   }, []);
 
   return (
-    <Reveal className="facts-card" delay={0.08} elementRef={cardRef}>
+    <Reveal className="facts-card" effect="stamp" delay={0.28} elementRef={cardRef}>
       <div className="facts-card-label">Quick reference</div>
       <dl className="facts-card-values">
         {quickFacts.map((fact) => {
@@ -89,10 +90,11 @@ function QuickReference() {
 export function AboutSection() {
   return (
     <section className="paper-section profile-section" id="about" aria-labelledby="about-title">
+      <TopoLayer />
       <SectionHeading title="About me!" />
 
       <div className="profile-grid">
-        <Reveal className="about-copy">
+        <Reveal className="about-copy" effect="ink">
           {aboutCopy.map((paragraph) => (
             <p key={paragraph}>{emphasizeAboutCopy(paragraph)}</p>
           ))}

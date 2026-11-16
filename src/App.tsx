@@ -4,15 +4,19 @@ import {
   MobileDock,
   PersistentNavigation,
 } from '@/src/components/navigation/SiteNavigation';
+import { useActiveSections } from '@/src/components/navigation/use-active-sections';
 import { AboutSection } from '@/src/components/sections/AboutSection';
 import { ContactSection } from '@/src/components/sections/ContactSection';
 import { HeroSection } from '@/src/components/sections/HeroSection';
 import { WorkSection } from '@/src/components/sections/WorkSection';
 
+const trackedSections = ['top', 'about', 'skills', 'experience', 'projects', 'contact'] as const;
+
 export default function Home() {
   const heroNavRef = useRef<HTMLElement>(null);
   const [showPersistentNav, setShowPersistentNav] = useState(false);
   const { scrollYProgress } = useScroll();
+  const activeSections = useActiveSections(trackedSections);
 
   useEffect(() => {
     const heroNav = heroNavRef.current;
@@ -30,8 +34,8 @@ export default function Home() {
   return (
     <MotionConfig reducedMotion="user">
       <motion.div className="reading-progress" aria-hidden="true" style={{ scaleX: scrollYProgress }} />
-      <MobileDock />
-      <PersistentNavigation visible={showPersistentNav} />
+      <MobileDock active={activeSections} />
+      <PersistentNavigation visible={showPersistentNav} active={activeSections} />
 
       <main className="site-shell">
         <HeroSection navigationRef={heroNavRef} />

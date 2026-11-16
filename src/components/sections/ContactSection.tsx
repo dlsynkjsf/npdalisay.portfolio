@@ -1,4 +1,5 @@
 import { ArrowUpRight, Code2, Download, Mail, SquareUserRound } from 'lucide-react';
+import { TopoLayer } from '@/src/components/background/TopoLayer';
 import { ContactForm } from '@/src/components/contact/ContactForm';
 import { Reveal } from '@/src/components/shared/Reveal';
 import { SectionHeading } from '@/src/components/shared/SectionHeading';
@@ -8,10 +9,11 @@ export function ContactSection() {
   return (
     <>
       <section className="paper-section contact-section" id="contact" aria-labelledby="contact-title">
+        <TopoLayer />
         <SectionHeading title="Get in touch" />
 
         <div className="contact-grid">
-          <Reveal className="contact-copy">
+          <Reveal className="contact-copy" effect="ink">
             <p className="contact-lede">
               Have a product to build, a system to improve, or a role where thoughtful engineering matters?
               Send me the context and I&apos;ll get back to you!
@@ -38,7 +40,7 @@ export function ContactSection() {
             </div>
           </Reveal>
 
-          <Reveal className="contact-form-card" delay={0.08}>
+          <Reveal className="contact-form-card" effect="stamp" delay={0.18}>
             <ContactForm />
           </Reveal>
         </div>

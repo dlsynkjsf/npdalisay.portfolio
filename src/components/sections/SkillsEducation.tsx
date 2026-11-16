@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { Reveal } from '@/src/components/shared/Reveal';
 import { skillIcons } from '@/src/components/skills/skill-icons';
 import { education, skillGroups } from '@/lib/portfolio-data';
@@ -6,15 +7,16 @@ export function SkillsEducation() {
   return (
     <div className="skills-education-grid">
       <div id="skills">
-        <Reveal className="subsection-heading">
+        <Reveal className="subsection-heading" effect="print">
           <h3>Skills &amp; tools</h3>
         </Reveal>
         <div className="skill-groups">
           {skillGroups.map((group, index) => (
             <Reveal
               className="skill-group-wrap"
+              effect="list"
               key={group.label}
-              delay={index * 0.06}
+              delay={index * 0.05}
             >
               <article className="skill-group">
                 <header>
@@ -22,11 +24,11 @@ export function SkillsEducation() {
                   <h4>{group.label}</h4>
                 </header>
                 <ul>
-                  {group.skills.map((skill) => {
+                  {group.skills.map((skill, skillIndex) => {
                     const SkillIcon = skillIcons[skill];
 
                     return (
-                      <li key={skill}>
+                      <li key={skill} style={{ '--i': skillIndex } as CSSProperties}>
                         <button
                           className="skill-icon"
                           type="button"
@@ -46,15 +48,16 @@ export function SkillsEducation() {
       </div>
 
       <div className="education-panel">
-        <Reveal className="subsection-heading">
+        <Reveal className="subsection-heading" effect="print">
           <h3>Education</h3>
         </Reveal>
-        <div className="education-timeline">
+        <Reveal className="education-timeline" effect="rail">
           {education.map((item, index) => (
             <Reveal
               className="education-item"
+              effect="pin"
               key={item.school}
-              delay={index * 0.08}
+              delay={0.12 + index * 0.14}
             >
               <time>{item.period}</time>
               <span className="timeline-pin" aria-hidden="true" />
@@ -65,7 +68,7 @@ export function SkillsEducation() {
               </div>
             </Reveal>
           ))}
-        </div>
+        </Reveal>
       </div>
     </div>
   );

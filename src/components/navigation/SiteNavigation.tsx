@@ -1,6 +1,6 @@
 import { type Ref, useRef, useState } from 'react';
 import { ArrowDownRight } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, type MotionStyle, motion } from 'motion/react';
 import {
   PiBracketsCurlyLight,
   PiBriefcaseLight,
@@ -40,15 +40,23 @@ function Wordmark() {
   );
 }
 
-function NavigationLinks() {
+function NavigationLinks({ active = [] }: { active?: readonly string[] }) {
   return (
     <>
       <div className="nav-links">
-        {navItems.map((item) => (
-          <a key={item.href} href={item.href}>
-            {item.label}
-          </a>
-        ))}
+        {navItems.map((item) => {
+          const isActive = active.includes(item.href.slice(1));
+          return (
+            <a
+              key={item.href}
+              href={item.href}
+              data-active={isActive || undefined}
+              aria-current={isActive ? 'location' : undefined}
+            >
+              {item.label}
+            </a>
+          );
+        })}
       </div>
 
       <a className="nav-cta" href="#contact">
@@ -58,9 +66,11 @@ function NavigationLinks() {
   );
 }
 
-export function MobileDock() {
+export function MobileDock({ active = [] }: { active?: readonly string[] }) {
   const isTouchInteraction = useRef(false);
   const [pressedHref, setPressedHref] = useState<string | null>(null);
+  const current = `#${active.at(-1) ?? 'top'}`;
+  const currentIndex = Math.max(0, dockNavItems.findIndex((item) => item.href === current));
 
   return (
     <motion.nav
@@ -69,16 +79,21 @@ export function MobileDock() {
       initial={{ opacity: 1, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+      style={{ '--dock-index': currentIndex } as MotionStyle}
     >
+      <span className="dock-current" aria-hidden="true" />
       {dockNavItems.map((item) => {
         const Icon = item.icon;
+        const isCurrent = current === item.href;
 
         return (
           <a
             key={item.href}
             href={item.href}
             aria-label={`Go to ${item.label}`}
+            aria-current={isCurrent ? 'location' : undefined}
             data-label={item.label}
+            data-current={isCurrent || undefined}
             data-pressed={pressedHref === item.href || undefined}
             onPointerDown={(event) => {
               isTouchInteraction.current = event.pointerType === 'touch';
@@ -100,7 +115,13 @@ export function MobileDock() {
   );
 }
 
-export function PersistentNavigation({ visible }: { visible: boolean }) {
+export function PersistentNavigation({
+  visible,
+  active,
+}: {
+  visible: boolean;
+  active: readonly string[];
+}) {
   return (
     <AnimatePresence>
       {visible && (
@@ -113,7 +134,7 @@ export function PersistentNavigation({ visible }: { visible: boolean }) {
           transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
         >
           <Wordmark />
-          <NavigationLinks />
+          <NavigationLinks active={active} />
         </motion.nav>
       )}
     </AnimatePresence>
