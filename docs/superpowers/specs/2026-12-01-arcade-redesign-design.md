@@ -1,6 +1,6 @@
 # Arcade redesign — design
 
-Date: 2026-12-01 · Owner: Nikolas Dalisay · Status: draft for approval · Branch: `arcade-redesign` (Nikolas merges)
+Date: 2026-12-01 · Owner: Nikolas Dalisay · Status: approved 2026-12-01 · Branch: `arcade-redesign` (Nikolas merges)
 
 ## Intent
 
@@ -73,9 +73,9 @@ Blue-grey is never used as text on cream because it fails contrast. Oxide on cre
 
 ### Type
 
-- Display and labels: **Pixelify Sans** (Google Fonts, OFL), used for headings, menu items, HUD labels, and stage numbers. Not used below 14px.
-- Body: **DM Sans** (already loaded).
-- Drop Barlow Condensed and Caveat from the font request.
+- Body: **Onest** (Google Fonts, OFL), Nikolas's choice.
+- Titles and headings use the `--font-title` token. Menus, buttons, ribbons, and HUD labels use `--font-menu`. Pixel faces are never used below 14px. Both are Google Fonts pixel faces chosen from the specimen at `D:\PersonalProjects\tmp\arcade-fonts\specimen.html`. **Default until Nikolas picks:** Jersey 10 (title) + Pixelify Sans (menu). Swapping the pairing changes only the font request in `index.html` and the two tokens.
+- Drop DM Sans, Barlow Condensed, and Caveat from the font request.
 
 ### Texture and surfaces
 
@@ -106,7 +106,7 @@ The order stays the same, with the new AI Party inserted after skills: **hero �
 | Section | Game title | Plain subtitle | Content |
 | --- | --- | --- | --- |
 | Hero | Title screen | — | Name, role, hero sentence (kept), menu: Press Start, Resume download, Sound toggle |
-| About | Player 1 | About me | Portrait as a "player card" (keeps the lanyard swing), about paragraphs, motto "Define, align, streamline, refine.", stats: email, based in, status |
+| About | Player 1 | About me | Portrait as a "player select" card, about paragraphs, motto "Define, align, streamline, refine.", stats: email, based in, status |
 | Skills | Inventory | Skills & tools | Four skill groups as grids of item slots, label on hover/focus (as today) |
 | AI Party | Party | The AI I work with | Four member cards + Paseo command-center banner (below) |
 | Education | Quest log: Training | Education | Timeline on the pixel trail, checkpoint markers |
@@ -119,7 +119,7 @@ Navigation:
 - **Desktop** keeps the hero-nav → persistent-nav handoff, restyled as a game HUD bar with a sound toggle and links About · Skills · AI · Experience · Projects · "Let's work" CTA.
 - **Mobile** keeps the bottom dock, restyled as a controller bar, with an AI item added (7 targets, each ≥ 44px). The sound toggle is not in the dock. On mobile it lives in the hero menu, plus a 44px "settings" chip fixed in the top-right corner once the hero scrolls away, like a game's pause button. This way sound can always be turned off without crowding the dock (Claude's call).
 
-### AI Party content (drafted from Nikolas's own words; he reviews the copy)
+### AI Party content (drafted from Nikolas's own words; approved by Nikolas 2026-12-01)
 
 | Member | Role tag (his words) | Draft line |
 | --- | --- | --- |
@@ -142,6 +142,7 @@ Logos: Claude, OpenAI, GitHub Copilot, and Gemini marks are inline SVG icon comp
 3. **Press Start wipe.** Pressing Start plays a pixel-dissolve or iris wipe across the viewport (~600ms), then moves to `#about` and focuses its heading. With reduced motion, it jumps straight to `#about` and focuses the heading. It works from the keyboard and never blocks scrolling.
 4. **Reveals.** The existing `Reveal` vocabulary is renamed to game verbs (e.g. stamp → "pop-in", rail → "trail draw") with the same timing discipline and reduced-motion handling.
 5. **Hero idle.** The icon tiles bob slightly and the Start cursor blinks. Both stop under reduced motion.
+6. **Player select card (replaces the lanyard swing; Nikolas allowed the swap).** The portrait sits in a pixel frame with a bobbing "P1 ▼" marker above it. Hovering or focusing cycles the frame highlight. A click, tap, or Enter "selects" the player: a frame flash, a short hop, a spark burst, and a select blip if sound is on. It is a focusable button with an accessible label. Under reduced motion it just shows a static highlight. The old `useBadgeSwing` hook is removed.
 
 ## Sound
 
@@ -189,13 +190,15 @@ Each feature exposes an `index.ts`. `App.tsx` imports features only through thos
 
 ## Delegation (Claude's call, within Nikolas's go-ahead)
 
+Claude is the lead. It owns the plan, integration, and final decisions. Codex and Copilot contribute scoped tasks and reviews whose results Claude checks before they land.
+
 - **Claude subagents:** parallel implementation of independent feature views once the shared tokens, primitives, and sound provider land.
 - **Codex (via Paseo), the researcher:** collect the official SVG marks for Claude, OpenAI, GitHub Copilot, and Gemini with their brand-usage notes, and sanity-check Pixelify Sans readability and licensing.
 - **Copilot (via Paseo), the backup:** an independent review pass over the finished branch (MVVM boundaries, accessibility, reduced motion).
 
 ## Verification
 
-`npm run build`, `npm run lint`, Playwright screenshots at desktop (1440) and mobile (390) for every section, a keyboard-only pass (Start, menu, dialogs, form), a reduced-motion pass, and a sound-off-by-default check. Do a manual MVVM boundary review: no React in models, no fetch in views, no feature deep imports, no shared→feature imports.
+`npm run build`, `npm run lint`, `npm audit --omit=dev` (if dependencies change), Playwright screenshots at desktop (1440) and mobile (390) for every section, a keyboard-only pass (Start, menu, dialogs, form), a reduced-motion pass, and a sound-off-by-default check. Do a manual MVVM boundary review: no React in models, no fetch in views, no feature deep imports, no shared→feature imports.
 
 ## Left to the builder
 
