@@ -198,11 +198,11 @@
 
 ---
 
-### Task 4: AI marks and the Party feature
+### Task 4: Party tiles and the Party feature
 
 **Files:**
-- Create: `src/shared/components/ai-marks.tsx`
-- Modify: `lib/portfolio-data.ts` (add `PartyMarkId`, `PartyMember`, `party`, `commandCenter`)
+- Create: `src/shared/components/PartyTile.tsx`, `src/shared/styles/party-tile.css` (imported by `PartyTile.tsx`)
+- Modify: `lib/portfolio-data.ts` (add `PartyId`, `PartyMember`, `party`, `commandCenter`)
 - Create: `src/features/party/models/party.test.ts`
 - Create: `src/features/party/views/PartySection.tsx`, `src/features/party/views/party.css`
 - Create: `src/features/party/index.ts` (exports `PartySection`)
@@ -212,43 +212,47 @@
 - Consumes: `SectionHeading`, `Reveal` (Task 3), `sectionTitles.party`.
 - Produces:
   - In `lib/portfolio-data.ts`:
-    - `type PartyMarkId = 'claude' | 'openai' | 'copilot' | 'gemini' | 'paseo'`
-    - `type PartyMember = { id: PartyMarkId; name: string; via?: string; role: string; line: string }`
+    - `type PartyId = 'claude' | 'openai' | 'copilot' | 'gemini' | 'paseo'`
+    - `type PartyMember = { id: PartyId; name: string; tile: string; via?: string; role: string; line: string }`
     - `party: PartyMember[]`
     - `commandCenter: PartyMember`
-  - In `ai-marks.tsx`: `aiMarks: Record<PartyMarkId, IconType>` (`IconType` from `react-icons`) and `AiMark({ id, className })`.
+  - `PartyTile({ member, size = 'md', className }: { member: Pick<PartyMember, 'id' | 'tile'>; size?: 'sm' | 'md' | 'lg'; className?: string })` renders `<span className="party-tile" data-party={id} data-size={size} aria-hidden="true">{tile}</span>`. The tile is a square in `--font-title` with a 3px ink border, a 3px ink offset shadow, and a 2px inner highlight. It is decorative because the name is always next to it.
+  - Tile tones by `data-party`:
+    - claude: cream text on oxide
+    - openai: ink text on blue-grey
+    - copilot: ink text on paper-raised
+    - gemini: cream text on oxide-dark
+    - paseo: oxide-soft text on ink
+- **No brand logos or brand SVGs anywhere** (see the spec's "Tiles use pixel letters" section and the Logo verdicts below).
 - Exact content (approved copy, do not edit):
-  - `{ id: 'claude', name: 'Claude', via: 'Claude Code', role: 'Main coder', line: 'My main coding partner, building and refactoring in the terminal.' }`
-  - `{ id: 'openai', name: 'ChatGPT', via: 'Codex', role: 'Researcher', line: 'Where I send research: digging through docs and comparing options.' }`
-  - `{ id: 'copilot', name: 'GitHub Copilot', role: 'Backup', line: 'The backup when I want a second agent on the job.' }`
-  - `{ id: 'gemini', name: 'Gemini', role: 'Everyday sidekick', line: 'Quick everyday questions and the small stuff.' }`
-  - `commandCenter = { id: 'paseo', name: 'Paseo', role: 'Command center', line: 'The agent orchestrator I run my coding agents from: one console for Claude Code, Codex, and Copilot.' }`
+  - `{ id: 'claude', name: 'Claude', tile: 'Cl', via: 'Claude Code', role: 'Main coder', line: 'My main coding partner, building and refactoring in the terminal.' }`
+  - `{ id: 'openai', name: 'ChatGPT', tile: 'GPT', via: 'Codex', role: 'Researcher', line: 'Where I send research: digging through docs and comparing options.' }`
+  - `{ id: 'copilot', name: 'GitHub Copilot', tile: 'Co', role: 'Backup', line: 'The backup when I want a second agent on the job.' }`
+  - `{ id: 'gemini', name: 'Gemini', tile: 'Ge', role: 'Everyday sidekick', line: 'Quick everyday questions and the small stuff.' }`
+  - `commandCenter = { id: 'paseo', name: 'Paseo', tile: 'Pa', role: 'Command center', line: 'The agent orchestrator I run my coding agents from: one console for Claude Code, Codex, and Copilot.' }`
   - Terminology note under the banner: `Claude Code, Codex, and Copilot CLI are agent harnesses. Paseo sits a level above them as an agent orchestrator.`
 
 - [ ] **Step 1: Write failing tests** in `party.test.ts`:
   - `party lists the four approved members in order`: ids are `['claude', 'openai', 'copilot', 'gemini']`, and each `line` and `role` equals the exact strings above.
   - `paseo is the command center`: `commandCenter.id === 'paseo'` and `commandCenter.role === 'Command center'`.
-  - `every member and the command center has a mark`: for each id in `[...party, commandCenter]`, `typeof aiMarks[id] === 'function'`.
+  - `tiles are short pixel lettermarks`: tiles in order are `['Cl', 'GPT', 'Co', 'Ge']` plus `'Pa'` for the command center, each 1–3 characters.
 
 - [ ] **Step 2: Run** `npm test`. Expected: FAIL.
 
-- [ ] **Step 3: Implement `ai-marks.tsx`.**
-  - Each brand mark is an `IconType` rendering `<svg viewBox="0 0 24 24" fill="currentColor">` with the single path from `D:\PersonalProjects\tmp\ai-marks-extract\ai-marks.json` (keys `SiClaude`, `SiOpenai`, `SiGithubcopilot`, `SiGooglegemini`; data from Simple Icons). Copy the `d` strings verbatim.
-  - Apply the **Logo verdicts** section at the end of this plan. A brand marked "name text" renders a `<span>` with the name in `--font-menu` instead of the svg.
-  - `paseo` is an original 12×12 pixel console glyph: a `viewBox="0 0 12 12"` with `<rect>`s, `shape-rendering="crispEdges"`, `fill="currentColor"`.
+- [ ] **Step 3: Add the content and implement `PartyTile`.** Sizes: `sm` 44px with 18px text, `md` 64px with 28px text, `lg` 88px with 40px text. Never render text below 14px.
 
 - [ ] **Step 4: Run** `npm test`. Expected: PASS.
 
 - [ ] **Step 5: Implement `PartySection`.**
   - `<section id="party" className="party-section" aria-labelledby="party-title">` with `SectionHeading id="party-title"`.
-  - The four members form a `<ul>` of `pixel-panel` cards. Each card has a tilted tile (`--tilt` alternating −4°/3°/−2°/4°) holding the mark in a single flat color: cream on oxide for Claude and Gemini, ink on blue-grey for OpenAI and Copilot. Then the name as `h3`, `via` as a small "via Claude Code" line, a role tag in `--font-menu` (`arcade` ribbon style), and the line in Onest.
-  - Below them is a full-width "command center" banner (oxide-dark background, cream text) containing the Paseo glyph, name, role, line, and the terminology note.
+  - The four members form a `<ul>` of `pixel-panel` cards. Each card has a `PartyTile size="md"` tilted by `--tilt` (alternating −4°/3°/−2°/4°), then the name as `h3`, `via` as a small "via Claude Code" line, a role tag in `--font-menu` (`arcade` ribbon style), and the line in Onest.
+  - Below them is a full-width "command center" banner (oxide-dark background, cream text) containing `PartyTile size="lg"` for Paseo, name, role, line, and the terminology note.
   - Mobile: a single column; desktop: 4 columns ≥1100px, 2 columns between 640–1099px.
   - Reveals: cards `pop` with 0.06s stagger, banner `fade`.
 
-- [ ] **Step 6: Verify.** Run `npm test && npm run build && npm run lint`. Take screenshots `t4-party-desktop.png` (1440) and `t4-party-mobile.png` (390) of `#party`. Expected: four cards plus banner, marks unaltered in shape, and no text in blue-grey on cream.
+- [ ] **Step 6: Verify.** Run `npm test && npm run build && npm run lint`. Take screenshots `t4-party-desktop.png` (1440) and `t4-party-mobile.png` (390) of `#party`. Expected: four cards plus banner, letter tiles readable, and no text in blue-grey on cream. Run `grep -rn "<svg" src/shared/components/PartyTile.tsx src/features/party`. Expected: no matches.
 
-- [ ] **Step 7: Commit.** `git commit -m "feat: add AI party section with brand marks and Paseo command center"`
+- [ ] **Step 7: Commit.** `git commit -m "feat: add AI party section with pixel lettermark tiles and Paseo command center"`
 
 ---
 
@@ -263,7 +267,7 @@
 - Modify: `src/App.tsx` (replace `<HeroSection navigationRef={heroNavRef} />` with `<TitleScreen nav={<HeroNavigation elementRef={heroNavRef} />} />`, importing `HeroNavigation` from the old `SiteNavigation` until Task 6)
 
 **Interfaces:**
-- Consumes: `useSound` and `SoundToggle` (Task 2), `aiMarks` and `party` (Task 4), `heroCopy` and `personal` (lib), `.arcade-button` (Task 3).
+- Consumes: `useSound` and `SoundToggle` (Task 2), `PartyTile`, `party`, and `commandCenter` (Task 4), `heroCopy` and `personal` (lib), `.arcade-button` (Task 3).
 - Produces:
   - `type StartSteps = { playCue(): void; cover(): Promise<void>; jumpTo(): void; focusTarget(): void; reveal(): Promise<void> }`
   - `runStartSequence(steps: StartSteps, reducedMotion: boolean): Promise<void>`
@@ -312,7 +316,7 @@
     - the `nav` slot at the top of the cabinet ("marquee" bar)
     - a cabinet frame: oxide body, oxide-dark outer, blue-grey and blue-grey-dark bevel panels made from trapezoid `clip-path`s top/left/right, ink 3px outlines
     - a cream screen with `.pixel-dither`, static scanlines (`repeating-linear-gradient`, ≤4% ink), and a decorative dotted `.pixel-trail` meander (inline SVG of `<rect>`s, `aria-hidden`)
-    - four tilted AI tiles in a fanned stack, reusing `AiMark` and the party order. They bob ±3px in a 2.4s `steps(4)` loop under no-preference only. `aria-hidden`; the Party section is the accessible listing.
+    - four tilted AI tiles in a fanned stack, `PartyTile size="lg"` (`sm` at ≤720px) in party order, like the reference's Ai/Ps/Id/C tiles. They bob ±3px in a 2.4s `steps(4)` loop under no-preference only. `aria-hidden`; the Party section is the accessible listing.
     - `h1#title-heading`: name in two lines (`Nikolas Josef` / `P. Dalisay`) in `--font-title` with the outline and shadow treatment, `clamp(3.25rem, 11vw, 8rem)`
     - the `heroCopy.ribbon` ribbon
     - the lede paragraph with `<strong>` around `heroCopy.ledeStrong`
@@ -661,11 +665,13 @@
 
 ## Logo verdicts
 
-Filled in from Codex's brand-guideline research before Task 4 starts. Each brand is either `mark` (single flat color mark on a colored tile, as specified) or `name text`.
+Codex researched each brand's guidelines on 2026-12-01 and Claude reviewed the results. **Result: no brand marks ship. Every tile uses a pixel lettermark** (`PartyTile`, Task 4).
 
-| Brand | Verdict | Source |
-| --- | --- | --- |
-| Claude | pending | |
-| OpenAI (ChatGPT / Codex) | pending | |
-| GitHub Copilot | pending | |
-| Gemini | pending | |
+| Brand | Finding | Verdict | Source |
+| --- | --- | --- | --- |
+| Claude (Anthropic) | Recoloring prohibited; materials using the spark need prior approval | name text | https://www.anthropic.com/press-kit |
+| OpenAI (ChatGPT / Codex) | Only the supplied black/white Blossom, upright and static; no recolor | name text (for consistency) | https://openai.com/brand/ |
+| GitHub Copilot | Recolor and rotation prohibited; prior written permission outside listed uses | name text | https://brand.github.com/brand-identity/copilot |
+| Gemini (Google) | Recoloring the icon prohibited; third-party icon use needs approval | name text | https://partnermarketinghub.withgoogle.com/brands/google/branding-guidelines/how-to-show-googles-brand/ |
+
+Fonts: Onest, Jersey 10, Pixelify Sans, Jersey 15, Handjet, and Silkscreen are all SIL OFL 1.1 on Google Fonts.

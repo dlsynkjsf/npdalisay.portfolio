@@ -92,7 +92,7 @@ The order stays the same, with the new AI Party inserted after skills: **hero �
 ```
 ┌─ CABINET FRAME (oxide / oxide-dark / blue-grey bevels) ──────┐
 │  ┌─ SCREEN (cream, dither, scanlines, pixel trail) ───────┐  │
-│  │   [Claude][GPT][Copilot][Gemini]   ← tilted icon tiles │  │
+│  │   [Cl][GPT][Co][Ge]   ← tilted letter tiles   │  │
 │  │   NIKOLAS DALISAY            ← big pixel display type  │  │
 │  │   ⟨ FULL-STACK DEVELOPER ⟩   ← pixel ribbon            │  │
 │  │   ▶ PRESS START                                        │  │
@@ -131,9 +131,13 @@ Navigation:
 
 Terminology (this is how the copy explains it): Claude Code, Codex, and Copilot CLI are **agent harnesses**. Paseo, like T3 Code, sits a level above them as an **agent orchestrator**.
 
-Logos: Claude, OpenAI, GitHub Copilot, and Gemini marks are inline SVG icon components, following the existing `N8nIcon`/`BrunoIcon` pattern, because the installed `react-icons@4.12` lacks most of them. Paseo gets a small original pixel "console" glyph until Nikolas supplies a logo.
+**Tiles use pixel letters, not brand logos (decided 2026-12-01 after Codex's research).** The brand rules work out like this:
+- Anthropic, GitHub, and Google require prior approval to use their marks.
+- GitHub forbids rotating its mark.
+- OpenAI allows only its supplied black/white Blossom, upright and static.
+- Recoloring any of them to the palette is prohibited.
 
-**Logo treatment (Claude's call):** marks keep their official shapes. They are never pixelated, distorted, or recombined. They are shown in a single flat color (ink or cream) on palette-colored tiles. The tile can tilt and bob; the mark inside is not altered. Codex checks each brand's usage guidelines first. If a brand forbids even single-color use, that tile shows the tool's name in pixel type instead of the mark.
+The approved fallback ("name in pixel type") therefore applies. For one consistent look it applies to every tile: each tile shows a short pixel lettermark in `--font-title`, in the spirit of the reference's "Ai / Ps / Id / C" tiles. The lettermarks are Claude `Cl`, ChatGPT `GPT`, GitHub Copilot `Co`, Gemini `Ge`, Paseo `Pa`. Full product names always appear in text next to them in the Party section. No brand SVGs ship.
 
 ## Interaction and motion
 
@@ -193,7 +197,7 @@ Each feature exposes an `index.ts`. `App.tsx` imports features only through thos
 Claude is the lead. It owns the plan, integration, and final decisions. Codex and Copilot contribute scoped tasks and reviews whose results Claude checks before they land.
 
 - **Claude subagents:** parallel implementation of independent feature views once the shared tokens, primitives, and sound provider land.
-- **Codex (via Paseo), the researcher:** collect the official SVG marks for Claude, OpenAI, GitHub Copilot, and Gemini with their brand-usage notes, and sanity-check Pixelify Sans readability and licensing.
+- **Codex (via Paseo), the researcher:** researched the brand-usage rules for the Claude, OpenAI, GitHub Copilot, and Gemini marks and confirmed the font licenses (done 2026-12-01; this led to lettermark tiles).
 - **Copilot (via Paseo), the backup:** an independent review pass over the finished branch (MVVM boundaries, accessibility, reduced motion).
 
 ## Verification
