@@ -41,10 +41,10 @@ export function useTitleScreenViewModel() {
         },
         reduced,
       )
-      .then(
-        () => setStarting(false),
-        () => setStarting(false),
-      );
+      .catch((error: unknown) => {
+        console.error('Failed to run the Press Start sequence.', error);
+      })
+      .finally(() => setStarting(false));
   }
 
   function hitKnob(i: 0 | 1) {

@@ -71,7 +71,9 @@ export function TitleScreen({ nav }: { nav: ReactNode }) {
         <div className="title-stack">
           <div className="title-tiles" aria-hidden="true">
             {marks.map((mark) => (
-              <PixelLogoTile key={mark} mark={mark} size={tileSize} scale={P} />
+              <div key={mark} className="title-tile">
+                <PixelLogoTile mark={mark} size={tileSize} scale={P} />
+              </div>
             ))}
           </div>
           <div className="title-plate pixel-panel">
