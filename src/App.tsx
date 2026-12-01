@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { MotionConfig, motion, useScroll } from 'motion/react';
 import {
+  HeroNavigation,
   MobileDock,
   PersistentNavigation,
 } from '@/src/components/navigation/SiteNavigation';
 import { useActiveSections } from '@/src/components/navigation/use-active-sections';
 import { AboutSection } from '@/src/components/sections/AboutSection';
 import { ContactSection } from '@/src/components/sections/ContactSection';
-import { HeroSection } from '@/src/components/sections/HeroSection';
 import { WorkSection } from '@/src/components/sections/WorkSection';
 import { PartySection } from '@/src/features/party';
+import { TitleScreen } from '@/src/features/title-screen';
 import { ClickSparks } from '@/src/shared/components/ClickSparks';
 import { SoundProvider } from '@/src/shared/viewModels/sound';
 
@@ -39,11 +40,11 @@ export default function Home() {
       <SoundProvider>
         <ClickSparks />
         <motion.div className="reading-progress" aria-hidden="true" style={{ scaleX: scrollYProgress }} />
-        <MobileDock active={activeSections} />
+        {showPersistentNav && <MobileDock active={activeSections} />}
         <PersistentNavigation visible={showPersistentNav} active={activeSections} />
 
         <main className="site-shell">
-          <HeroSection navigationRef={heroNavRef} />
+          <TitleScreen nav={<HeroNavigation elementRef={heroNavRef} />} />
           <AboutSection />
           <PartySection />
           <WorkSection />

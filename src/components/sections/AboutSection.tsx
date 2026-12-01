@@ -91,7 +91,7 @@ export function AboutSection() {
   return (
     <section className="paper-section profile-section" id="about" aria-labelledby="about-title">
       <TopoLayer />
-      <SectionHeading title="About me!" />
+      <SectionHeading id="about-title" title="About me!" />
 
       <div className="profile-grid">
         <Reveal className="about-copy" effect="ink">
