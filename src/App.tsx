@@ -1,7 +1,7 @@
 import { MotionConfig, motion, useScroll } from 'motion/react';
 import { ContactSection } from '@/src/components/sections/ContactSection';
-import { SkillsEducation } from '@/src/components/sections/SkillsEducation';
 import { WorkSection } from '@/src/components/sections/WorkSection';
+import { InventorySection } from '@/src/features/inventory';
 import {
   ControllerDock,
   HeroHud,
@@ -43,7 +43,7 @@ export default function Home() {
         <main className="site-shell arcade-shell">
           <TitleScreen nav={<HeroHud elementRef={heroNavRef} />} />
           <ProfileSection />
-          <SkillsEducation />
+          <InventorySection />
           <PartySection />
           <WorkSection />
           <ContactSection />

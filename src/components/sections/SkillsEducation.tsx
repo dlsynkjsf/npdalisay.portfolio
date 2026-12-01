@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { Reveal } from '@/src/components/shared/Reveal';
-import { skillIcons } from '@/src/components/skills/skill-icons';
+import { skillIcons } from '@/src/features/inventory';
 import { education, skillGroups } from '@/lib/portfolio-data';
 
 export function SkillsEducation() {
