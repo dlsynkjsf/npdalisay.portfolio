@@ -12,6 +12,7 @@ import {
 } from '@/src/features/navigation';
 import { PartySection } from '@/src/features/party';
 import { ProfileSection } from '@/src/features/profile';
+import { QuestLog } from '@/src/features/quest-log';
 import { RunnerStrip } from '@/src/features/runner';
 import { TitleScreen } from '@/src/features/title-screen';
 import { ClickSparks } from '@/src/shared/components/ClickSparks';
@@ -45,6 +46,7 @@ export default function Home() {
           <ProfileSection />
           <InventorySection />
           <PartySection />
+          <QuestLog />
           <WorkSection />
           <ContactSection />
         </main>

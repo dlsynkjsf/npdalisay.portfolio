@@ -13,7 +13,7 @@ export function WorkSection() {
       </Reveal>
 
       <div className="work-grid">
-        <div className="experience-panel" id="experience">
+        <div className="experience-panel" id="experience-legacy">
           <Reveal className="experience-timeline" effect="rail">
             {experience.map((item, index) => (
               <Reveal

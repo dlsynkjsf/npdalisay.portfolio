@@ -1,0 +1,123 @@
+.quest-section {
+  position: relative;
+  z-index: 1;
+  padding: clamp(3.75rem, 6vw, 5.5rem) clamp(1.5rem, 5vw, 4rem);
+  background: var(--paper-deep);
+  color: var(--ink);
+  font-family: var(--font-body), sans-serif;
+}
+
+.quest-content {
+  max-width: 75rem;
+  margin-inline: auto;
+}
+
+.quest-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 2rem;
+  margin-block-start: 2rem;
+}
+
+.quest-panel {
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.quest-panel .section-head {
+  margin-block-end: 1.375rem;
+  padding-block-end: 1rem;
+  border-block-end: 2px solid var(--paper-deep);
+}
+
+.quest-panel .section-head-game {
+  color: var(--oxide-dark);
+  font-size: 2.25rem;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+
+.quest-trail {
+  --quest-marker-size: 1.25rem;
+  display: grid;
+  gap: 1.5rem;
+  background-position: calc((var(--quest-marker-size) - var(--pixel)) / 2) top;
+}
+
+.quest-entry {
+  position: relative;
+  padding-inline-start: calc(var(--quest-marker-size) + 0.75rem);
+}
+
+.quest-entry:last-child::before {
+  position: absolute;
+  inset-block: 0.75rem 0;
+  inset-inline-start: 0;
+  inline-size: var(--quest-marker-size);
+  background: var(--paper-raised);
+  content: '';
+}
+
+.quest-marker {
+  position: absolute;
+  inset-block-start: 0.125rem;
+  inset-inline-start: 0;
+  display: grid;
+  place-items: center;
+  inline-size: var(--quest-marker-size);
+  block-size: var(--quest-marker-size);
+  border: 2px solid var(--oxide);
+  background: var(--paper-raised);
+  color: var(--oxide-dark);
+  font: 700 0.875rem/1 var(--font-body), sans-serif;
+}
+
+.quest-marker--current {
+  background: var(--oxide);
+}
+
+.quest-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  min-block-size: 1.5rem;
+  color: var(--oxide-dark);
+  font: 600 0.9375rem/1.2 var(--font-menu), sans-serif;
+}
+
+.quest-badge {
+  --press-depth: 2px;
+  margin-inline-start: var(--press-depth);
+  padding: 0.125rem 0.375rem;
+  background: var(--oxide-dark);
+  color: var(--paper-raised);
+}
+
+.quest-entry h4 {
+  margin-block-start: 0.375rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.quest-entry p {
+  margin-block-start: 0.25rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.quest-entry small {
+  display: block;
+  margin-block-start: 0.375rem;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+@media (width >= 1000px) {
+  .quest-panels {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  }
+}
