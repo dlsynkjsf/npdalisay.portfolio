@@ -1,1 +1,102 @@
-/* Arcade component styles will be added in Task 4. */
+@import './reveal.css';
+
+:root {
+  --pixel-notch-shadow:
+    0 calc(-1 * var(--press-depth)) 0 0 var(--ink),
+    0 var(--press-depth) 0 0 var(--ink),
+    calc(-1 * var(--press-depth)) 0 0 0 var(--ink),
+    var(--press-depth) 0 0 0 var(--ink);
+}
+
+.pixel-notch {
+  box-shadow: var(--pixel-notch-shadow);
+}
+
+.pixel-panel {
+  background: var(--paper-raised);
+  box-shadow:
+    inset 0 0 0 var(--press-depth) var(--paper-deep),
+    var(--pixel-notch-shadow),
+    calc(var(--press-depth) * 2) calc(var(--press-depth) * 3) 0 0 var(--oxide-dark);
+}
+
+.arcade-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  padding: 0.55em 1.1em;
+  cursor: pointer;
+  font: 500 1rem/1 var(--font-menu), sans-serif;
+  color: var(--ink);
+  background: var(--paper-raised);
+  box-shadow:
+    var(--pixel-notch-shadow),
+    var(--press-depth) calc(var(--press-depth) * 2) 0 0 var(--ink);
+}
+
+.arcade-button:is(:active, [data-pressed]) {
+  translate: var(--press-depth) var(--press-depth);
+  box-shadow: var(--pixel-notch-shadow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .arcade-button {
+    transition: translate 90ms steps(2), box-shadow 90ms steps(2);
+  }
+}
+
+.pixel-dither {
+  background-image: conic-gradient(
+    var(--paper-deep) 25%,
+    transparent 0 50%,
+    var(--paper-deep) 0 75%,
+    transparent 0
+  );
+  background-size: calc(2 * var(--pixel)) calc(2 * var(--pixel));
+}
+
+.pixel-trail {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--oxide) 0 var(--pixel),
+    transparent var(--pixel) calc(3 * var(--pixel))
+  );
+  background-size: var(--pixel) 100%;
+  background-repeat: no-repeat;
+}
+
+.section-head {
+  margin-block-end: 1rem;
+}
+
+.section-head-game {
+  font-family: var(--font-title), sans-serif;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  line-height: 1;
+  color: var(--paper-raised);
+  -webkit-text-stroke: 4px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 4px 4px 0 var(--oxide-dark);
+}
+
+.section-head-plain {
+  display: block;
+  color: var(--ink-muted);
+  font: 600 0.85rem/1.5 var(--font-body), sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.click-sparks {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 90;
+  pointer-events: none;
+  image-rendering: pixelated;
+}

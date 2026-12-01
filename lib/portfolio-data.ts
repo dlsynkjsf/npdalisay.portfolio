@@ -1,3 +1,41 @@
+import type { SectionId } from '@/src/shared/models/sections';
+
+export type ZoneId = 'street' | 'shop' | 'server' | 'campus' | 'map' | 'save';
+
+export const sectionZones: Record<'about' | 'skills' | 'party' | 'quests' | 'projects' | 'contact', ZoneId> = {
+  about: 'street',
+  skills: 'shop',
+  party: 'server',
+  quests: 'campus',
+  projects: 'map',
+  contact: 'save',
+};
+
+export const sectionTitles = {
+  about: { game: 'Player 1', plain: 'About me' },
+  skills: { game: 'Inventory', plain: 'Skills & tools' },
+  party: { game: 'Party', plain: 'The AI I work with' },
+  quests: { game: 'Quest Log', plain: 'Education & experience' },
+  education: { game: 'Training', plain: 'Education' },
+  experience: { game: 'Missions', plain: 'Experience' },
+  projects: { game: 'Level Select', plain: 'Projects' },
+  contact: { game: 'Save Point', plain: 'Get in touch' },
+} satisfies Record<Exclude<SectionId, 'top'>, { game: string; plain: string }>;
+
+export const heroCopy = {
+  fullName: 'Nikolas Josef P. Dalisay',
+  ledeBefore: "I'm a ",
+  ledeStrong: 'full-stack developer',
+  ledeAfter: ' and Computer Science student building secure, human-centered products from interface to infrastructure.',
+  ribbonBoxed: 'Full-Stack',
+  ribbonRest: 'Developer',
+  credit: '© Nikolas Dalisay 2026',
+  start: 'Press Start',
+  resume: 'Resume',
+  playerGreeting: 'hello po...',
+  motto: 'Define, align, streamline, refine.',
+};
+
 export const personal = {
   name: 'Nikolas Josef P. Dalisay',
   shortName: 'Nikolas Dalisay',

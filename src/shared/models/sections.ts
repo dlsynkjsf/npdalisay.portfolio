@@ -1,0 +1,10 @@
+export type SectionId =
+  | 'top'
+  | 'about'
+  | 'skills'
+  | 'party'
+  | 'quests'
+  | 'education'
+  | 'experience'
+  | 'projects'
+  | 'contact'

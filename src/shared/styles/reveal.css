@@ -1,0 +1,63 @@
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-pop {
+    animation: reveal-pop 300ms steps(4) var(--reveal-delay) backwards;
+  }
+
+  .reveal-type {
+    animation: reveal-type 400ms steps(12) var(--reveal-delay) backwards;
+  }
+
+  .reveal-fade {
+    animation: reveal-fade 360ms ease-out var(--reveal-delay) backwards;
+  }
+
+  .reveal-slots > * {
+    animation: reveal-slot 240ms steps(4) calc(var(--reveal-delay) + var(--i, 0) * 45ms) backwards;
+  }
+
+  .reveal-checkpoint {
+    animation: reveal-checkpoint 360ms steps(4) var(--reveal-delay) backwards;
+  }
+
+  .reveal-trail {
+    animation: reveal-trail 480ms steps(12) var(--reveal-delay) backwards;
+  }
+
+  [data-reveal]:not([data-entered]),
+  .reveal-slots:not([data-entered]) > * {
+    animation-play-state: paused;
+  }
+
+  [data-reveal]:focus-within,
+  .reveal-slots:focus-within > * {
+    animation: none;
+  }
+
+  @keyframes reveal-pop {
+    from { opacity: 0; scale: 0.94; }
+    65% { opacity: 1; scale: 1.025; }
+  }
+
+  @keyframes reveal-type {
+    from { clip-path: inset(-8px 100% -8px -8px); }
+    to { clip-path: inset(-8px); }
+  }
+
+  @keyframes reveal-fade {
+    from { opacity: 0; }
+  }
+
+  @keyframes reveal-slot {
+    from { opacity: 0; translate: 0 8px; }
+  }
+
+  @keyframes reveal-checkpoint {
+    from { opacity: 0; translate: -8px 0; }
+    60% { opacity: 1; translate: 4px 0; }
+  }
+
+  @keyframes reveal-trail {
+    from { clip-path: inset(-8px -8px 100%); }
+    to { clip-path: inset(-8px); }
+  }
+}

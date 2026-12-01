@@ -9,6 +9,7 @@ import { AboutSection } from '@/src/components/sections/AboutSection';
 import { ContactSection } from '@/src/components/sections/ContactSection';
 import { HeroSection } from '@/src/components/sections/HeroSection';
 import { WorkSection } from '@/src/components/sections/WorkSection';
+import { ClickSparks } from '@/src/shared/components/ClickSparks';
 import { SoundProvider } from '@/src/shared/viewModels/sound';
 
 const trackedSections = ['top', 'about', 'skills', 'experience', 'projects', 'contact'] as const;
@@ -35,6 +36,7 @@ export default function Home() {
   return (
     <MotionConfig reducedMotion="user">
       <SoundProvider>
+        <ClickSparks />
         <motion.div className="reading-progress" aria-hidden="true" style={{ scaleX: scrollYProgress }} />
         <MobileDock active={activeSections} />
         <PersistentNavigation visible={showPersistentNav} active={activeSections} />
