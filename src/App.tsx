@@ -1,6 +1,6 @@
 import { MotionConfig, motion, useScroll } from 'motion/react';
-import { AboutSection } from '@/src/components/sections/AboutSection';
 import { ContactSection } from '@/src/components/sections/ContactSection';
+import { SkillsEducation } from '@/src/components/sections/SkillsEducation';
 import { WorkSection } from '@/src/components/sections/WorkSection';
 import {
   ControllerDock,
@@ -11,6 +11,7 @@ import {
   useHudVisibility,
 } from '@/src/features/navigation';
 import { PartySection } from '@/src/features/party';
+import { ProfileSection } from '@/src/features/profile';
 import { RunnerStrip } from '@/src/features/runner';
 import { TitleScreen } from '@/src/features/title-screen';
 import { ClickSparks } from '@/src/shared/components/ClickSparks';
@@ -41,7 +42,8 @@ export default function Home() {
 
         <main className="site-shell arcade-shell">
           <TitleScreen nav={<HeroHud elementRef={heroNavRef} />} />
-          <AboutSection />
+          <ProfileSection />
+          <SkillsEducation />
           <PartySection />
           <WorkSection />
           <ContactSection />

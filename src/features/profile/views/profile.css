@@ -1,0 +1,254 @@
+.player-section {
+  position: relative;
+  z-index: 1;
+  padding: clamp(3.75rem, 6vw, 5.5rem) clamp(1.5rem, 5vw, 4rem);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body), sans-serif;
+}
+
+.player-content {
+  max-width: 75rem;
+  margin-inline: auto;
+}
+
+.player-lede {
+  max-width: 58rem;
+  font-size: clamp(1.375rem, 2.3vw, 2.125rem);
+  line-height: 1.28;
+  text-wrap: pretty;
+}
+
+.player-lede strong,
+.player-copy strong {
+  color: var(--oxide-dark);
+  font-weight: 700;
+}
+
+.player-layout {
+  display: grid;
+  align-items: start;
+  gap: clamp(2rem, 4vw, 3.5rem);
+  margin-block-start: clamp(2rem, 3.5vw, 3rem);
+}
+
+.player-card-wrap {
+  width: min(100%, 24rem);
+}
+
+.player-card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+
+.player-plate {
+  width: 100%;
+  padding: clamp(0.875rem, 1.5vw, 1.25rem);
+  padding-block-end: 1.75rem;
+}
+
+.player-frame {
+  position: relative;
+  background: var(--ink);
+}
+
+.player-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.player-select.arcade-button {
+  margin-block-start: -1.375rem;
+  background: var(--blue-grey);
+  font-weight: 600;
+}
+
+.player-select::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  content: '';
+}
+
+.player-select.arcade-button:active {
+  /* Keep the stretched hit area relative to the whole card during the press. */
+  translate: none;
+}
+
+.player-select.arcade-button:hover {
+  background: var(--paper-raised);
+}
+
+.player-select.arcade-button[aria-pressed='true'] {
+  background: var(--oxide-soft);
+}
+
+.player-greeting {
+  margin-block-start: 0.875rem;
+  color: var(--ink-muted);
+  font:
+    600 1rem/1.25 var(--font-menu),
+    sans-serif;
+}
+
+.player-details {
+  display: grid;
+  min-width: 0;
+  gap: 1.75rem;
+  container: player-details / inline-size;
+}
+
+.player-copy {
+  display: grid;
+  gap: 1rem;
+  max-width: 70ch;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.player-motto {
+  justify-self: start;
+  margin: 0.25rem var(--press-depth) 0;
+  padding: 0.45rem 0.75rem;
+  background: var(--oxide-soft);
+  font:
+    600 1.125rem/1.25 var(--font-menu),
+    sans-serif;
+}
+
+.player-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, auto));
+  gap: 0.75rem;
+  padding: 0.875rem clamp(1rem, 2vw, 1.5rem) 0.5rem;
+}
+
+.player-stat {
+  display: grid;
+  align-content: start;
+}
+
+.player-stat dt {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--oxide-dark);
+  font:
+    600 1rem/1.25 var(--font-menu),
+    sans-serif;
+}
+
+.player-stat dt svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.player-stat dd {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.player-stat a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+@container player-details (width < 28rem) {
+  .player-stats {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.375rem;
+  }
+
+  .player-stat + .player-stat {
+    border-block-start: 1px solid var(--paper-deep);
+    padding-block-start: 0.625rem;
+  }
+}
+
+@media (width >= 760px) {
+  .player-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .player-marker {
+    animation: player-bob 1.2s steps(2, jump-none) infinite;
+  }
+
+  .player-frame[data-flash] {
+    animation: player-hop 300ms steps(4);
+  }
+
+  .player-frame[data-flash]::before,
+  .player-frame[data-flash]::after {
+    position: absolute;
+    z-index: 1;
+    width: var(--pixel);
+    height: var(--pixel);
+    background: var(--oxide);
+    box-shadow:
+      -8px -7px var(--paper-raised),
+      7px -10px var(--ink),
+      11px 3px var(--oxide-soft);
+    content: '';
+    pointer-events: none;
+    animation: player-sparks 360ms steps(4) both;
+  }
+
+  .player-frame[data-flash]::before {
+    inset: 18% auto auto 0;
+    transform-origin: right bottom;
+  }
+
+  .player-frame[data-flash]::after {
+    inset: 0 12% auto auto;
+    transform-origin: left bottom;
+  }
+
+  @keyframes player-bob {
+    50% {
+      translate: 0 -3px;
+    }
+  }
+
+  @keyframes player-hop {
+    40% {
+      translate: 0 -8px;
+      box-shadow:
+        0 0 0 var(--press-depth) var(--oxide-soft),
+        var(--pixel-notch-shadow);
+    }
+    70% {
+      translate: 0 -4px;
+    }
+  }
+
+  @keyframes player-sparks {
+    from {
+      opacity: 1;
+      scale: 0.5;
+    }
+    to {
+      opacity: 0;
+      scale: 2;
+    }
+  }
+}
+
+/* Give SkillsEducation its paper surface until the inventory replaces it. */
+.player-section + :has(> #skills) {
+  margin-block-start: 0;
+  padding: clamp(3rem, 5vw, 5rem) clamp(1.5rem, 5vw, 4rem);
+  background: var(--paper-raised);
+}
