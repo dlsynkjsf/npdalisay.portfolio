@@ -54,7 +54,9 @@ describe('zones', () => {
     expect(zoneForSections(['top'])).toBeNull()
     expect(zoneForSections(['about'])).toBe('street')
     expect(zoneForSections(['education'])).toBe('campus')
-    expect(zoneForSections(['experience', 'projects'])).toBe('campus')
+    expect(zoneForSections(['experience', 'projects'])).toBe('map')
+    expect(zoneForSections(['quests', 'education'])).toBe('campus')
+    expect(zoneForSections([])).toBeNull()
     expect(zoneForSections(['contact'])).toBe('save')
   })
 

@@ -90,9 +90,13 @@ export function collapseMarks(marks: readonly ZoneMark[], world: number): readon
   return [{ at: -1e9, zone: marks[keep].zone }, ...marks.slice(keep + 1)]
 }
 
-/** Innermost current section -> zone. `education`/`experience` belong to quests. */
+/**
+ * Current sections -> zone. The last active section that maps to a zone wins, so side-by-side
+ * siblings (Experience and Projects) resolve to Projects. `education`/`experience` belong to
+ * quests. Returns null when none map; the caller keeps the current zone.
+ */
 export function zoneForSections(active: readonly string[]): ZoneId | null {
-  for (const id of active) {
+  for (const id of [...active].reverse()) {
     const key = id === 'education' || id === 'experience' ? 'quests' : id
     if (Object.hasOwn(sectionZones, key)) return sectionZones[key as keyof typeof sectionZones]
   }
