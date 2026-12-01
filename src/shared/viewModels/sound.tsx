@@ -1,7 +1,6 @@
-import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useState, type ReactNode } from 'react'
+import { createSoundController } from '../models/sound-controller'
 import type { SoundCue } from '../models/sound-cues'
-import { createSoundEngine } from '../models/sound-engine'
-import { readSoundPreference, writeSoundPreference } from '../models/sound-preference'
 
 type SoundControls = {
   enabled: boolean
@@ -20,35 +19,22 @@ function sessionStorageIfAvailable(): Storage | undefined {
 }
 
 export function SoundProvider({ children }: { children: ReactNode }) {
-  const [enabled, setEnabled] = useState(() => readSoundPreference(sessionStorageIfAvailable()))
-  const enabledRef = useRef(enabled)
-  const audioRef = useRef<AudioContext | null>(null)
-
-  const play = useCallback((cue: SoundCue) => {
-    if (!enabledRef.current) return
-
-    try {
-      const audio = audioRef.current ??= new AudioContext()
-      if (audio.state === 'suspended') {
-        void audio.resume().catch(() => {
-          // A later gesture can retry playback.
-        })
-      }
-      createSoundEngine(audio).play(cue)
-    } catch {
-      // Keep the controls usable if Web Audio is unavailable.
-    }
-  }, [])
+  const [controller] = useState(() => createSoundController({
+    createContext: () => typeof AudioContext === 'undefined' ? null : new AudioContext(),
+    storage: sessionStorageIfAvailable(),
+  }))
+  const [enabled, setEnabled] = useState(controller.enabled)
 
   const toggle = useCallback(() => {
-    const next = !enabledRef.current
-    enabledRef.current = next
-    setEnabled(next)
-    writeSoundPreference(sessionStorageIfAvailable(), next)
-    if (next) play('blip')
-  }, [play])
+    controller.toggle()
+    setEnabled(controller.enabled)
+  }, [controller])
 
-  return <SoundContext.Provider value={{ enabled, toggle, play }}>{children}</SoundContext.Provider>
+  return (
+    <SoundContext.Provider value={{ enabled, toggle, play: controller.play }}>
+      {children}
+    </SoundContext.Provider>
+  )
 }
 
 export function useSound(): SoundControls {
