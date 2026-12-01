@@ -1,0 +1,34 @@
+import { expect, test } from 'vitest';
+import { projects } from '@/lib/portfolio-data';
+import { projectAccess, stageLabel } from './stage';
+
+test('stage labels', () => {
+  expect(stageLabel('01')).toBe('Stage 01');
+  expect(stageLabel('05')).toBe('Stage 05');
+});
+
+test('public when a repository exists', () => {
+  expect(projectAccess({ repositoryUrl: 'https://example.com/repo', status: 'Private' })).toEqual({
+    kind: 'public',
+    label: 'Public',
+  });
+});
+
+test('nda', () => {
+  expect(projectAccess({ status: 'NDA' })).toEqual({ kind: 'nda', label: 'NDA' });
+});
+
+test('private otherwise', () => {
+  expect(projectAccess({ status: 'Private' })).toEqual({ kind: 'private', label: 'Private' });
+});
+
+test('matches the data', () => {
+  expect(Object.fromEntries(projects.map((project) => [project.title, projectAccess(project).kind])))
+    .toEqual({
+      SeePAT: 'public',
+      MaridOne: 'nda',
+      ShopZada: 'public',
+      TermGuessr: 'public',
+      BoneAppetite: 'public',
+    });
+});

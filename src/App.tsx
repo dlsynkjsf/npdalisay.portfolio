@@ -1,6 +1,5 @@
 import { MotionConfig, motion, useScroll } from 'motion/react';
 import { ContactSection } from '@/src/components/sections/ContactSection';
-import { WorkSection } from '@/src/components/sections/WorkSection';
 import { InventorySection } from '@/src/features/inventory';
 import {
   ControllerDock,
@@ -12,6 +11,7 @@ import {
 } from '@/src/features/navigation';
 import { PartySection } from '@/src/features/party';
 import { ProfileSection } from '@/src/features/profile';
+import { LevelSelect } from '@/src/features/projects';
 import { QuestLog } from '@/src/features/quest-log';
 import { RunnerStrip } from '@/src/features/runner';
 import { TitleScreen } from '@/src/features/title-screen';
@@ -47,7 +47,7 @@ export default function Home() {
           <InventorySection />
           <PartySection />
           <QuestLog />
-          <WorkSection />
+          <LevelSelect />
           <ContactSection />
         </main>
         <RunnerStrip activeSections={activeSections} />
