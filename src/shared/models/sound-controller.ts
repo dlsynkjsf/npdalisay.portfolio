@@ -17,7 +17,8 @@ export function createSoundController({
 
     try {
       audio ??= createContext()
-    } catch {
+    } catch (error) {
+      console.warn('Could not create arcade AudioContext', error)
       return
     }
     if (!audio) return

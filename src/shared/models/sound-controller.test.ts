@@ -73,17 +73,26 @@ test('turning sound off persists opt-out and stops new cues from being scheduled
   expect(play).not.toHaveBeenCalled()
 })
 
-test.each([
-  ['returns null', (): null => null],
-  ['throws', (): never => { throw new Error('Web Audio unavailable') }],
-] as const)('stays silent when the context factory %s', (_, createContext) => {
+test('stays silent when the context factory returns null', () => {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-  const controller = createSoundController({ createContext })
+  const controller = createSoundController({ createContext: () => null })
 
   expect(() => controller.toggle()).not.toThrow()
   expect(() => controller.play('start')).not.toThrow()
   expect(createSoundEngine).not.toHaveBeenCalled()
   expect(warn).not.toHaveBeenCalled()
+})
+
+test('warns once and schedules no audio when the context factory throws', () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const failure = new Error('AudioContext creation failed')
+  const controller = createSoundController({
+    createContext: () => { throw failure },
+  })
+
+  expect(() => controller.toggle()).not.toThrow()
+  expect(warn).toHaveBeenCalledExactlyOnceWith('Could not create arcade AudioContext', failure)
+  expect(createSoundEngine).not.toHaveBeenCalled()
 })
 
 test('reports a rejected resume for a suspended context', async () => {
