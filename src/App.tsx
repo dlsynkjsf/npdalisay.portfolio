@@ -9,6 +9,7 @@ import { AboutSection } from '@/src/components/sections/AboutSection';
 import { ContactSection } from '@/src/components/sections/ContactSection';
 import { HeroSection } from '@/src/components/sections/HeroSection';
 import { WorkSection } from '@/src/components/sections/WorkSection';
+import { SoundProvider } from '@/src/shared/viewModels/sound';
 
 const trackedSections = ['top', 'about', 'skills', 'experience', 'projects', 'contact'] as const;
 
@@ -33,16 +34,18 @@ export default function Home() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <motion.div className="reading-progress" aria-hidden="true" style={{ scaleX: scrollYProgress }} />
-      <MobileDock active={activeSections} />
-      <PersistentNavigation visible={showPersistentNav} active={activeSections} />
+      <SoundProvider>
+        <motion.div className="reading-progress" aria-hidden="true" style={{ scaleX: scrollYProgress }} />
+        <MobileDock active={activeSections} />
+        <PersistentNavigation visible={showPersistentNav} active={activeSections} />
 
-      <main className="site-shell">
-        <HeroSection navigationRef={heroNavRef} />
-        <AboutSection />
-        <WorkSection />
-        <ContactSection />
-      </main>
+        <main className="site-shell">
+          <HeroSection navigationRef={heroNavRef} />
+          <AboutSection />
+          <WorkSection />
+          <ContactSection />
+        </main>
+      </SoundProvider>
     </MotionConfig>
   );
 }
