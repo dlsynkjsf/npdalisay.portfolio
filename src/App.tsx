@@ -9,6 +9,7 @@ import { AboutSection } from '@/src/components/sections/AboutSection';
 import { ContactSection } from '@/src/components/sections/ContactSection';
 import { HeroSection } from '@/src/components/sections/HeroSection';
 import { WorkSection } from '@/src/components/sections/WorkSection';
+import { PartySection } from '@/src/features/party';
 import { ClickSparks } from '@/src/shared/components/ClickSparks';
 import { SoundProvider } from '@/src/shared/viewModels/sound';
 
@@ -44,6 +45,7 @@ export default function Home() {
         <main className="site-shell">
           <HeroSection navigationRef={heroNavRef} />
           <AboutSection />
+          <PartySection />
           <WorkSection />
           <ContactSection />
         </main>

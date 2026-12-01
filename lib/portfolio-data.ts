@@ -22,6 +22,49 @@ export const sectionTitles = {
   contact: { game: 'Save Point', plain: 'Get in touch' },
 } satisfies Record<Exclude<SectionId, 'top'>, { game: string; plain: string }>;
 
+export type PartyId = 'claude' | 'openai' | 'copilot' | 'gemini' | 'paseo';
+
+export type PartyMember = { id: PartyId; name: string; via?: string; role: string; line: string };
+
+export const party: PartyMember[] = [
+  {
+    id: 'claude',
+    name: 'Claude',
+    via: 'Claude Code',
+    role: 'Main coder',
+    line: 'My main coding partner, building and refactoring in the terminal.',
+  },
+  {
+    id: 'openai',
+    name: 'ChatGPT',
+    via: 'Codex',
+    role: 'Researcher',
+    line: 'Where I send research: digging through docs and comparing options.',
+  },
+  {
+    id: 'copilot',
+    name: 'GitHub Copilot',
+    role: 'Backup',
+    line: 'The backup when I want a second agent on the job.',
+  },
+  {
+    id: 'gemini',
+    name: 'Gemini',
+    role: 'Everyday sidekick',
+    line: 'Quick everyday questions and the small stuff.',
+  },
+];
+
+export const commandCenter: PartyMember = {
+  id: 'paseo',
+  name: 'Paseo',
+  role: 'Command center',
+  line: 'The agent orchestrator I run my coding agents from: one console for Claude Code, Codex, and Copilot.',
+};
+
+export const partyTerminologyNote =
+  'Claude Code, Codex, and Copilot CLI are agent harnesses. Paseo sits a level above them as an agent orchestrator.';
+
 export const heroCopy = {
   fullName: 'Nikolas Josef P. Dalisay',
   ledeBefore: "I'm a ",

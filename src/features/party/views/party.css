@@ -1,0 +1,152 @@
+.party-section {
+  position: relative;
+  z-index: 1;
+  padding: clamp(3.75rem, 6vw, 5.5rem) clamp(1.5rem, 5vw, 4rem);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body), sans-serif;
+}
+
+.party-content {
+  max-width: 75rem;
+  margin-inline: auto;
+}
+
+.party-roster {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
+  margin-block-start: 2rem;
+}
+
+.party-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.875rem 1rem;
+  padding: 1.25rem;
+}
+
+.party-card:nth-child(1) {
+  --tilt: -4deg;
+}
+.party-card:nth-child(2) {
+  --tilt: 3deg;
+}
+.party-card:nth-child(3) {
+  --tilt: -2deg;
+}
+.party-card:nth-child(4) {
+  --tilt: 4deg;
+}
+
+.party-tile {
+  rotate: var(--tilt);
+}
+
+.party-name {
+  font:
+    400 2rem/1 var(--font-title),
+    sans-serif;
+}
+
+.party-via {
+  margin-block-start: 0.25rem;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+
+.party-role {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-inline: var(--press-depth);
+  padding: 0.3rem 0.5rem;
+  background: var(--oxide-soft);
+  font:
+    600 0.9375rem/1.2 var(--font-menu),
+    sans-serif;
+}
+
+.party-card .party-line {
+  grid-column: 1 / -1;
+}
+
+.party-line {
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.party-command {
+  margin-block-start: 2rem;
+}
+
+.party-banner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 1.25rem;
+  row-gap: 0.5rem;
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+  background: var(--oxide-dark);
+  color: var(--paper-raised);
+  box-shadow:
+    inset 0 0 0 var(--press-depth) var(--oxide),
+    var(--pixel-notch-shadow),
+    var(--press-depth) calc(var(--press-depth) * 2) 0 0 var(--ink);
+}
+
+.party-console {
+  justify-self: start;
+  padding: 0.375rem;
+  background: var(--paper-deep);
+}
+
+.party-command-role {
+  margin-block-start: 0.25rem;
+  color: var(--oxide-soft);
+  font:
+    600 1rem/1.2 var(--font-menu),
+    sans-serif;
+}
+
+.party-banner .party-line {
+  grid-column: 1 / -1;
+}
+
+.party-note {
+  margin-block-start: 1.25rem;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+@media (width >= 640px) {
+  .party-roster {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .party-card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    align-items: start;
+    padding: 1.5rem;
+  }
+
+  .party-identity {
+    min-block-size: 3.6rem;
+  }
+
+  .party-console {
+    grid-row: span 2;
+  }
+
+  .party-banner .party-line {
+    grid-column: 2;
+  }
+}
+
+@media (width >= 1100px) {
+  .party-roster {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
