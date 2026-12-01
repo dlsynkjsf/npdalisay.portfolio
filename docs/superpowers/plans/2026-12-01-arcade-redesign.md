@@ -486,7 +486,9 @@ Read both before any task. When a step says "port X from the prototype", copy th
 - Consumes: `computeCabinetGeometry`, `CabinetCanvas`, `knobSquash` (Task 6), `PixelLogoTile`, `AI_TILE_COLORS` (Task 2), `useSound`, `SoundToggle` (Task 3), `heroCopy`, `personal`, `party`, `useElementSize`.
 - Produces:
   - `styleTitleMask(mask: Uint8Array, w: number, h: number, lineTops: readonly number[], ascent: number): Uint32Array`. Port `buildTitle`'s styling passes: drop shadow `oxs` at +2/+2 (and the +1/+2 and +2/+1 variants), 8-neighbor `ink` outline, fill `ox` for the top half of each line and `oxd` for the bottom half, and `oxs` on top-edge pixels.
-  - `titleFontSize(screenW: number, screenH: number, portrait: boolean, width10: number): number`, a multiple of 10 in [20, 60]: `10·clamp(min(round(screenW·(portrait ? 0.66 : 0.4) / width10), floor((screenH·0.4 − 8)/16)), 2, 6)`
+  - `titleFontSize(screenWArt: number, screenHArt: number, portrait: boolean, width10: number): number`, a multiple of 10 in [20, 60]: `10·clamp(min(round(screenWArt·(portrait ? 0.66 : 0.4) / width10), floor((screenHArt·0.4 − 8)/16)), 2, 6)`
+    - Inputs are in **art pixels** (`S` width and height). `width10` is the canvas text width of the longer line at 10px.
+    - The result is a font size in art pixels, as in the prototype's `buildTitle`.
   - `type StartSteps = { playCue(): void; cover(): Promise<void>; jumpTo(): void; focusTarget(): void; reveal(): Promise<void> }`, `runStartSequence(steps, reducedMotion): Promise<void>`
   - `createStartController(): { start(steps, reduced): Promise<void>; readonly running: boolean }`
   - `wipeOrder(cells: number, random?: () => number): number[]`, `WIPE_COLS = 16`, `WIPE_ROWS = 10`, `WIPE_COVER_MS = 300`, `WIPE_REVEAL_MS = 300`
@@ -499,7 +501,7 @@ Read both before any task. When a step says "port X from the prototype", copy th
     - `top edge highlights`: `(5,4)` is `PK.oxs`.
     - `two-tone fill`: `(5,5)` is `PK.ox` and `(5,7)` is `PK.oxd`.
     - `shadow sits below-right`: `(9,9)` is `PK.oxs`.
-    - `titleFontSize`: `(1008, 620, false, 33)` gives 30, `(342, 600, true, 33)` gives 20, and the result is always a multiple of 10.
+    - `titleFontSize`: `(252, 155, false, 33)` gives 30, `(114, 210, true, 33)` gives 20, `(1000, 1000, false, 33)` gives 60 (capped), and the result is always a multiple of 10.
   - `start-sequence.test.ts`:
     - `full sequence order`: `['playCue', 'cover', 'jumpTo', 'focusTarget', 'reveal']`.
     - `reduced motion skips the wipe`: `['playCue', 'jumpTo', 'focusTarget']`.
