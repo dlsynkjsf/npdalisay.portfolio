@@ -45,7 +45,7 @@ function QuestPanel({ id, entries }: { id: 'education' | 'experience'; entries: 
               </span>
               <div className="quest-meta">
                 <time>{period}</time>
-                {id === 'experience' && current && (
+                {current && (
                   <span className="quest-badge pixel-notch">Current quest</span>
                 )}
               </div>
