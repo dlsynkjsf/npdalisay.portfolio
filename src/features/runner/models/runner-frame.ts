@@ -2,6 +2,7 @@ import type { ZoneId } from '@/lib/portfolio-data'
 import { AI_TILE_COLORS, type AiMarkId } from '@/src/shared/models/ai-marks'
 import { NIKO_H, NIKO_PAL, NIKO_W, nikoRows } from '@/src/shared/models/niko-sprite'
 import { PAL, mix, paintSprite, type SpritePalette } from '@/src/shared/models/pixel'
+import { GAME, type GameState } from './game'
 import {
   BASE_Y,
   CHUNK,
@@ -26,6 +27,7 @@ export type RunnerFrameState = {
   t: number
   reduced: boolean
   followers: boolean
+  game?: GameState
 }
 
 export type NikoBox = { x: number; y: number; w: number; h: number }
@@ -77,10 +79,10 @@ export function composeRunnerFrame(
   W: number,
   state: RunnerFrameState,
 ): { nikoBox: NikoBox } {
-  const { marks, reduced } = state
+  const { marks, reduced, game } = state
   const t = reduced ? 0 : state.t
   const wx0 = Math.floor(state.world)
-  const nikoX = nikoXFor(W)
+  const nikoX = game ? GAME.NIKO_X : nikoXFor(W)
   const size = W * STRIP_H
   ensureScratch(W)
 
@@ -122,7 +124,7 @@ export function composeRunnerFrame(
     }
   }
 
-  const crystals = marks.filter((m) => m.zone === 'save').map(crystalX)
+  const crystals = game ? [] : marks.filter((m) => m.zone === 'save').map(crystalX)
   for (let c = Math.floor(wx0 / CHUNK) - 1; c * CHUNK < wx0 + W + CHUNK; c++) {
     const prop = chunkProp(marks, c)
     if (prop && !crystals.some((cx) => prop.x > cx - 16 && prop.x < cx + 16)) {
@@ -134,10 +136,18 @@ export function composeRunnerFrame(
       }
       paintSprite(out, W, sprite.rows, prop.x - wx0, BASE_Y - heightAt(prop.x + 2) - sprite.rows.length, pal)
     }
-    const obstacle = chunkObstacle(marks, c)
+    const obstacle = game ? null : chunkObstacle(marks, c)
     if (obstacle) {
       const sprite = OBSTACLE_SPRITES[obstacle.kind]
       paintSprite(out, W, sprite.rows, obstacle.x - wx0, BASE_Y - heightAt(obstacle.x + 3) - sprite.rows.length, sprite.pal)
+    }
+  }
+
+  if (game) {
+    for (const obstacle of game.obstacles) {
+      if (obstacle.x >= wx0 + W) break
+      const sprite = OBSTACLE_SPRITES[obstacle.kind]
+      paintSprite(out, W, sprite.rows, obstacle.x - wx0, BASE_Y - heightAt(obstacle.x + 3) - obstacle.h, sprite.pal)
     }
   }
 
@@ -156,8 +166,8 @@ export function composeRunnerFrame(
     }
   }
 
-  const lift = reduced ? 0 : liftAt(marks, wx0 + nikoX)
-  const pose = lift > 1 ? 'jump' : !state.moving || reduced ? 'idle' : Math.floor(state.world / 5) % 2 ? 'runA' : 'runB'
+  const lift = game ? Math.round(game.y) : reduced ? 0 : liftAt(marks, wx0 + nikoX)
+  const pose = (game ? !game.grounded : lift > 1) ? 'jump' : !state.moving || reduced ? 'idle' : Math.floor(state.world / 5) % 2 ? 'runA' : 'runB'
   const feet = BASE_Y - heightAt(wx0 + nikoX + NIKO_W / 2)
   const y = feet - NIKO_H - lift - (pose === 'runB' ? 1 : 0)
   paintSprite(out, W, nikoRows(pose, t % 3200 < 140), nikoX, y, NIKO_PAL)
