@@ -1,0 +1,232 @@
+.hud-hero,
+.hud-persistent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.title-hud[data-compact] .hud-hero {
+  padding-inline: 8px;
+}
+
+.title-hud[data-compact] .hud-links {
+  display: none;
+}
+
+.hud-mark-link {
+  display: inline-flex;
+  padding: 4px;
+}
+
+.hud-mark {
+  display: block;
+}
+
+.hud-hero .hud-mark-link:focus-visible,
+.chip-cta:focus-visible {
+  outline-color: var(--paper-raised);
+}
+
+.hud-links,
+.hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hud-hero .chip,
+.hud-persistent .chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: var(--press-depth);
+  padding: 8px 12px;
+  background: var(--paper-raised);
+  color: var(--ink);
+  font:
+    500 15px/1 var(--font-menu),
+    sans-serif;
+  white-space: nowrap;
+}
+
+.hud-hero .chip:hover,
+.hud-persistent .chip:hover {
+  background: #fff8ea;
+}
+
+.hud-hero .chip-cta,
+.hud-persistent .chip-cta {
+  background: var(--oxide);
+  color: var(--paper-raised);
+}
+
+.hud-hero .chip-cta:hover,
+.hud-persistent .chip-cta:hover {
+  background: var(--oxide-dark);
+}
+
+.hud-persistent {
+  --press-depth: 3px;
+  position: fixed;
+  z-index: 70;
+  inset: var(--frame-gutter) 0 auto;
+  width: min(1320px, calc(100% - 2 * var(--frame-gutter)));
+  margin-inline: auto;
+  padding: 4px clamp(1rem, 3vw, 2.25rem);
+  background: var(--paper);
+  box-shadow:
+    var(--pixel-notch-shadow),
+    6px 6px 0 var(--oxide);
+}
+
+.hud-persistent .chip[aria-current='location'] {
+  background: var(--paper-deep);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+:root {
+  --dock-h: 0px;
+}
+
+.dock-controller,
+.chip-settings {
+  display: none;
+}
+
+@media (width <= 980px) {
+  :root {
+    --dock-h: calc(64px + env(safe-area-inset-bottom));
+  }
+
+  .hud-persistent {
+    display: none;
+  }
+
+  .dock-controller {
+    --dock-gutter: 6px;
+    position: fixed;
+    z-index: 65;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: repeat(var(--dock-count), minmax(0, 1fr));
+    width: min(620px, 100%);
+    height: var(--dock-h);
+    margin-inline: auto;
+    padding: 6px var(--dock-gutter) calc(7px + env(safe-area-inset-bottom));
+    border-top: 3px solid var(--oxide);
+    background: var(--ink);
+    color: var(--paper-raised);
+  }
+
+  .dock-indicator {
+    position: absolute;
+    inset: 6px auto calc(7px + env(safe-area-inset-bottom)) var(--dock-gutter);
+    width: calc((100% - 2 * var(--dock-gutter)) / var(--dock-count));
+    pointer-events: none;
+    transform: translateX(calc(var(--dock-index) * 100%));
+  }
+
+  .dock-indicator::before {
+    position: absolute;
+    inset: 2px 4px;
+    border-bottom: 3px solid var(--oxide-soft);
+    background: var(--oxide);
+    content: '';
+  }
+
+  .dock-item {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+
+  .dock-item:focus-visible {
+    z-index: 1;
+    outline-color: var(--paper-raised);
+  }
+
+  .dock-item::after {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    padding: 5px 8px;
+    background: var(--ink);
+    box-shadow: 2px 2px 0 var(--oxide);
+    content: attr(data-label);
+    font:
+      500 14px/1 var(--font-menu),
+      sans-serif;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-50%);
+  }
+
+  .dock-item:nth-child(2)::after {
+    left: 0;
+    transform: none;
+  }
+
+  .dock-item:last-child::after {
+    right: 0;
+    left: auto;
+    transform: none;
+  }
+
+  .dock-item:is(:focus-visible, :active, [data-pressed])::after {
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    .dock-item:hover::after {
+      opacity: 1;
+    }
+  }
+
+  .dock-icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .dock-item:is(:active, [data-pressed]) .dock-icon {
+    transform: translate(2px, 2px);
+  }
+
+  .chip-settings {
+    position: fixed;
+    z-index: 70;
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    display: block;
+  }
+
+  .chip-settings .arcade-button {
+    padding: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hud-mark-link:is(:hover, :focus-visible) .hud-mark {
+    animation: hop 360ms steps(4);
+  }
+
+  .dock-indicator {
+    transition: transform 380ms var(--ease-snap);
+  }
+}
+
+@keyframes hop {
+  40% {
+    transform: translateY(-8px);
+  }
+
+  70% {
+    transform: translateY(-4px);
+  }
+}
