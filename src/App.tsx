@@ -11,6 +11,7 @@ import {
   useHudVisibility,
 } from '@/src/features/navigation';
 import { PartySection } from '@/src/features/party';
+import { RunnerStrip } from '@/src/features/runner';
 import { TitleScreen } from '@/src/features/title-screen';
 import { ClickSparks } from '@/src/shared/components/ClickSparks';
 import { useActiveSections } from '@/src/shared/hooks/useActiveSections';
@@ -38,13 +39,14 @@ export default function Home() {
         )}
         <PersistentHud visible={showHud} active={activeSections} />
 
-        <main className="site-shell">
+        <main className="site-shell arcade-shell">
           <TitleScreen nav={<HeroHud elementRef={heroNavRef} />} />
           <AboutSection />
           <PartySection />
           <WorkSection />
           <ContactSection />
         </main>
+        <RunnerStrip activeSections={activeSections} />
       </SoundProvider>
     </MotionConfig>
   );

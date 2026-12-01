@@ -1,0 +1,33 @@
+.runner-strip {
+  position: fixed;
+  z-index: 60;
+  right: 0;
+  bottom: var(--dock-h, 0px);
+  left: 0;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+  translate: 0 100%;
+}
+
+.runner-strip[data-shown='true'] {
+  visibility: visible;
+  translate: 0 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .runner-strip {
+    transition:
+      translate 280ms steps(4),
+      visibility 0s linear 280ms;
+  }
+
+  .runner-strip[data-shown='true'] {
+    transition: translate 280ms steps(4);
+  }
+}
+
+.runner-canvas {
+  display: block;
+  image-rendering: pixelated;
+}
