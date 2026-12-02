@@ -14,7 +14,7 @@ export function RunnerStrip({
   activeSections: readonly string[];
 }) {
   const vm = useRunnerViewModel({ activeSections });
-  const stripRef = useRef<HTMLDivElement>(null);
+  const stripRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const playRef = useRef<HTMLButtonElement>(null);
   const nikoRef = useRef<HTMLButtonElement>(null);
@@ -213,15 +213,21 @@ export function RunnerStrip({
   };
 
   return (
-    <div
+    <section
       ref={stripRef}
       className="runner-strip"
       data-shown={visible}
       data-mode={mode}
+      data-no-sparks={active || undefined}
+      aria-label="Runner mini-game"
       style={{ height: STRIP_H * RP }}
       tabIndex={-1}
       onPointerDown={(event) => {
         if (!active || !event.isPrimary || event.button !== 0) return;
+        if (mode === 'over') {
+          start();
+          return;
+        }
         event.currentTarget.setPointerCapture(event.pointerId);
         pressJump();
       }}
@@ -252,7 +258,7 @@ export function RunnerStrip({
           ref={nikoRef}
           type="button"
           className="runner-niko"
-          aria-label="Play the runner mini-game"
+          aria-hidden="true"
           tabIndex={-1}
           onClick={startFromButton}
         />
@@ -273,12 +279,12 @@ export function RunnerStrip({
       )}
       {mode === 'over' && (
         <div className="runner-over">
-          Game over · Space to retry · Esc to exit
+          Game over · Tap or Space to retry · Esc to exit
         </div>
       )}
       <p className="sr-only" aria-live="polite">
         {vm.announcement}
       </p>
-    </div>
+    </section>
   );
 }

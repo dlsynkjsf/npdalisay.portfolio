@@ -2,7 +2,11 @@ import { useRef, useState } from 'react';
 import { personal } from '@/lib/portfolio-data';
 import { useSound } from '@/src/shared/viewModels/sound';
 import { createStartController } from '../models/start-sequence';
-import type { ScreenWipeHandle } from '../views/ScreenWipe';
+
+export type ScreenWipeHandle = {
+  cover(): Promise<void>;
+  reveal(): Promise<void>;
+};
 
 export function useTitleScreenViewModel() {
   const { play } = useSound();

@@ -12,11 +12,7 @@ import {
   WIPE_ROWS,
   wipeOrder,
 } from '../models/wipe';
-
-export type ScreenWipeHandle = {
-  cover(): Promise<void>;
-  reveal(): Promise<void>;
-};
+import type { ScreenWipeHandle } from '../viewModels/useTitleScreenViewModel';
 
 type WipePhase = { covering: boolean; finish: () => void };
 const cellCount = WIPE_COLS * WIPE_ROWS;

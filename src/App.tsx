@@ -49,9 +49,9 @@ export default function Home() {
           <QuestLog />
           <LevelSelect />
           <ContactSection />
+          <RunnerStrip activeSections={activeSections} />
         </main>
         <SiteFooter />
-        <RunnerStrip activeSections={activeSections} />
       </SoundProvider>
     </MotionConfig>
   );

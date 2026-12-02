@@ -33,7 +33,7 @@ export function PlayerCard() {
       <button
         type="button"
         className="player-select arcade-button"
-        aria-pressed={selected}
+        data-selected={selected || undefined}
         data-no-sparks
         onClick={selectPlayer}
       >

@@ -83,7 +83,7 @@
   background: var(--paper-raised);
 }
 
-.player-select.arcade-button[aria-pressed='true'] {
+.player-select.arcade-button[data-selected] {
   background: var(--oxide-soft);
 }
 
