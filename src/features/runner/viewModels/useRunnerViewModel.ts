@@ -6,6 +6,7 @@ import {
   createGame,
   gameAvailable,
   stepGame,
+  updateGameScroll,
   type GameMode,
   type GameState,
 } from '../models/game';
@@ -24,6 +25,7 @@ type GameSession = {
   state: GameState;
   zone: ZoneId;
   marks: readonly ZoneMark[];
+  startedAt: number;
   startScroll: number;
   best: number;
   flashUntil: number;
@@ -89,6 +91,7 @@ export function useRunnerViewModel({
       state: createGame(seed),
       zone,
       marks: [{ at: -1e9, zone }],
+      startedAt: performance.now(),
       startScroll: window.scrollY,
       best,
       flashUntil: 0,
@@ -189,10 +192,19 @@ export function useRunnerViewModel({
     let lastScroll = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
+      const now = performance.now();
       const dy = y - lastScroll;
       lastScroll = y;
-      engine.scroll(dy, performance.now());
-      if (game.current && Math.abs(y - game.current.startScroll) > 200) exit();
+      engine.scroll(dy, now);
+      const session = game.current;
+      if (!session) return;
+      const { baseline, shouldExit } = updateGameScroll(
+        session.startScroll,
+        y,
+        now - session.startedAt,
+      );
+      session.startScroll = baseline;
+      if (shouldExit) exit();
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);

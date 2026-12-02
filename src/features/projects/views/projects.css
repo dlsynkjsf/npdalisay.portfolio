@@ -297,7 +297,12 @@
   }
 
   .stage-slot:first-child .stage-card {
-    grid-template-rows: minmax(17rem, 1fr) auto;
+    /* Keep the featured card's whole focus outline between the fixed controls. */
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-block-size: min-content;
+    max-block-size: calc(
+      100dvh - var(--hud-h, 0px) - var(--runner-h, 0px) - var(--dock-h, 0px) - 32px
+    );
   }
 
   .stage-slot:first-child .stage-media,

@@ -1,4 +1,4 @@
-import type { Ref } from 'react';
+import { useLayoutEffect, useRef, type Ref } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { SoundToggle } from '@/src/shared/components/SoundToggle';
 import { hudLinks } from '../models/nav-items';
@@ -46,10 +46,34 @@ export function PersistentHud({
   visible: boolean;
   active: readonly string[];
 }) {
+  const navRef = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    if (!visible || !nav) return;
+
+    const root = document.documentElement;
+    const publishHeight = () => {
+      const height = nav.offsetHeight;
+      root.style.setProperty(
+        '--hud-h',
+        height ? `calc(${height}px + var(--frame-gutter))` : '0px',
+      );
+    };
+    const observer = new ResizeObserver(publishHeight);
+    observer.observe(nav);
+    publishHeight();
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--hud-h');
+    };
+  }, [visible]);
+
   return (
     <AnimatePresence>
       {visible && (
         <motion.nav
+          ref={navRef}
           className="hud-persistent"
           aria-label="Persistent primary navigation"
           initial={{ opacity: 0, x: -8, y: -8 }}

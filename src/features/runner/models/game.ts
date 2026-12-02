@@ -32,6 +32,8 @@ export const GAME = {
 
 const MAX_STEP_MS = 16;
 const LOOK_AHEAD = 640;
+const SCROLL_GRACE_MS = 700;
+const SCROLL_EXIT_PX = 200;
 const HELD_ASCENT_MS = GAME.JUMP_V / GAME.HOLD_GRAVITY;
 const HELD_APEX = (GAME.JUMP_V * HELD_ASCENT_MS) / 2;
 const FULL_JUMP_MS = HELD_ASCENT_MS + Math.sqrt((2 * HELD_APEX) / GAME.GRAVITY);
@@ -49,6 +51,11 @@ export function keysCaptured(mode: GameMode): boolean {
 
 export function gameAvailable(reduced: boolean): boolean {
   return !reduced;
+}
+
+export function updateGameScroll(baseline: number, scrollY: number, elapsedMs: number) {
+  if (elapsedMs < SCROLL_GRACE_MS) return { baseline: scrollY, shouldExit: false };
+  return { baseline, shouldExit: Math.abs(scrollY - baseline) > SCROLL_EXIT_PX };
 }
 
 export function createGame(seed: number): GameState {

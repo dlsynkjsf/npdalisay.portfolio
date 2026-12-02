@@ -53,7 +53,6 @@
   --press-depth: 4px;
   --line: rgba(23, 24, 23, 0.26);
   --frame-gutter: clamp(0.5rem, 1.25vw, 1.5rem);
-  --desktop-nav-clearance: calc(var(--frame-gutter) + 5.5rem);
   --motion-press: 100ms;
   --motion-snap: 180ms;
   --motion-arrive: 480ms;
@@ -68,7 +67,8 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: var(--desktop-nav-clearance);
+  scroll-padding-top: calc(var(--hud-h, 0px) + 16px);
+  scroll-padding-bottom: calc(var(--runner-h, 0px) + var(--dock-h, 0px) + 16px);
   background: var(--ink);
   accent-color: var(--oxide);
   scrollbar-color: var(--oxide) var(--ink);
@@ -107,12 +107,6 @@ a {
 @media (width > 720px) {
   .arcade-shell {
     padding: var(--frame-gutter) var(--frame-gutter) 0;
-  }
-}
-
-@media (width <= 980px) {
-  html {
-    scroll-padding-top: 1rem;
   }
 }
 

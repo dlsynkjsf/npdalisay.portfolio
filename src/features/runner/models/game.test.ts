@@ -7,6 +7,7 @@ import {
   keysCaptured,
   minGap,
   stepGame,
+  updateGameScroll,
   type GameState,
 } from './game';
 import { heightAt } from './world';
@@ -167,6 +168,23 @@ describe('runner game', () => {
   it('is unavailable under reduced motion', () => {
     expect(gameAvailable(true)).toBe(false);
     expect(gameAvailable(false)).toBe(true);
+  });
+
+  it('rebases scroll during the first 700 ms without exiting', () => {
+    const first = updateGameScroll(100, 350, 50);
+    expect(first).toEqual({ baseline: 350, shouldExit: false });
+    expect(updateGameScroll(first.baseline, 800, 699)).toEqual({
+      baseline: 800,
+      shouldExit: false,
+    });
+  });
+
+  it('exits only beyond 200 px from the latest baseline once the grace period ends', () => {
+    const { baseline } = updateGameScroll(100, 500, 699);
+    expect(updateGameScroll(baseline, 501, 700).shouldExit).toBe(false);
+    expect(updateGameScroll(baseline, 700, 700).shouldExit).toBe(false);
+    expect(updateGameScroll(baseline, 701, 700).shouldExit).toBe(true);
+    expect(updateGameScroll(baseline, 299, 800).shouldExit).toBe(true);
   });
 });
 
