@@ -46,6 +46,9 @@ export function loadTurnstile(
       script.async = true;
       script.defer = true;
       script.dataset.turnstileScript = 'true';
+      // Record the outcome independently of any caller's abortable listeners.
+      script.addEventListener('load', () => { script.dataset.turnstileState = 'loaded'; }, { once: true });
+      script.addEventListener('error', () => { script.dataset.turnstileState = 'error'; }, { once: true });
       doc.head.append(script);
     }
   });

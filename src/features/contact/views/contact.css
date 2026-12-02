@@ -118,7 +118,14 @@
   box-shadow: none;
 }
 
-.honeypot,
+.honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
 .save-form label:has(> input[name='companyWebsite']) {
   position: absolute;
   left: -9999px;

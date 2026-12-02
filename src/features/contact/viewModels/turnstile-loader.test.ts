@@ -39,3 +39,19 @@ test('aborting detaches listeners and rejects', async () => {
   script.dispatchEvent(new Event('error'));
   expect(script.dataset.turnstileState).toBeUndefined();
 });
+
+test('records a script failure that happens after an aborted load', async () => {
+  const created = Object.assign(new EventTarget(), { dataset: {} as Record<string, string>, src: '', async: false, defer: false });
+  let attached: typeof created | null = null;
+  const doc = {
+    querySelector: () => attached,
+    createElement: () => created,
+    head: { append: (el: typeof created) => { attached = el; } },
+  } as unknown as Document;
+  const controller = new AbortController();
+  const first = loadTurnstile(doc, {}, controller.signal);
+  controller.abort();
+  await expect(first).rejects.toThrow('aborted');
+  created.dispatchEvent(new Event('error'));
+  await expect(loadTurnstile(doc, {})).rejects.toThrow('could not be loaded');
+});
