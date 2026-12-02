@@ -1,3 +1,14 @@
+.hud-progress {
+  position: fixed;
+  z-index: 100;
+  inset: 0 0 auto;
+  height: 6px;
+  border-top: 2px solid var(--ink);
+  background: var(--oxide);
+  transform-origin: left;
+  pointer-events: none;
+}
+
 .hud-hero,
 .hud-persistent {
   display: flex;

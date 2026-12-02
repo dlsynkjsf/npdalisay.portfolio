@@ -1,5 +1,5 @@
 import { MotionConfig, motion, useScroll } from 'motion/react';
-import { ContactSection } from '@/src/components/sections/ContactSection';
+import { ContactSection, SiteFooter } from '@/src/features/contact';
 import { InventorySection } from '@/src/features/inventory';
 import {
   ControllerDock,
@@ -29,7 +29,7 @@ export default function Home() {
       <SoundProvider>
         <ClickSparks />
         <motion.div
-          className="reading-progress"
+          className="hud-progress"
           aria-hidden="true"
           style={{ scaleX: scrollYProgress }}
         />
@@ -41,7 +41,7 @@ export default function Home() {
         )}
         <PersistentHud visible={showHud} active={activeSections} />
 
-        <main className="site-shell arcade-shell">
+        <main className="arcade-shell">
           <TitleScreen nav={<HeroHud elementRef={heroNavRef} />} />
           <ProfileSection />
           <InventorySection />
@@ -50,6 +50,7 @@ export default function Home() {
           <LevelSelect />
           <ContactSection />
         </main>
+        <SiteFooter />
         <RunnerStrip activeSections={activeSections} />
       </SoundProvider>
     </MotionConfig>

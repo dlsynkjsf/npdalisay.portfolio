@@ -9,7 +9,7 @@
   --color-background: var(--paper);
   --color-foreground: var(--ink);
   --font-sans: var(--font-body);
-  --font-heading: var(--font-display);
+  --font-heading: var(--font-title);
   --color-card: var(--paper-raised);
   --color-card-foreground: var(--ink);
   --color-popover: var(--paper-raised);
@@ -39,8 +39,6 @@
   --font-body: 'Onest';
   --font-title: 'Jersey 10';
   --font-menu: 'Pixelify Sans';
-  --font-display: var(--font-title);
-  --font-note: var(--font-menu);
   --paper: #eee8d8;
   --paper-raised: #f7f1e3;
   --paper-deep: #dcd5c4;
@@ -106,6 +104,20 @@ a {
   outline-offset: 4px;
 }
 
-.arcade-shell {
-  padding-bottom: calc(var(--runner-h, 0px) + var(--dock-h, 0px));
+@media (width > 720px) {
+  .arcade-shell {
+    padding: var(--frame-gutter) var(--frame-gutter) 0;
+  }
+}
+
+@media (width <= 980px) {
+  html {
+    scroll-padding-top: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
