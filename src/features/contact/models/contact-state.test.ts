@@ -6,6 +6,7 @@ test('contact starts idle with empty feedback', () => {
 });
 
 test.each([
+  ['turnstile-unavailable', 'error', 'The anti-spam check could not load. Please email me directly instead.'],
   ['missing-token', 'error', 'Please complete the anti-spam check, then try again.'],
   ['submit', 'sending', 'Sending your message…'],
   ['sent', 'success', 'Message sent. I’ll get back to you soon!'],

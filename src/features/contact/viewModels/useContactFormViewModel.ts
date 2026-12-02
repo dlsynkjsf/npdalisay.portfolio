@@ -6,6 +6,7 @@ import { loadTurnstile, resolveSiteKey } from '../models/turnstile';
 
 export function useContactFormViewModel() {
   const [{ status, feedback }, dispatch] = useReducer(contactReducer, initialContactState);
+  const [turnstileReady, setTurnstileReady] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState('');
   const turnstileContainerRef = useRef<HTMLDivElement>(null);
   const turnstileWidgetId = useRef<string | undefined>(undefined);
@@ -16,21 +17,26 @@ export function useContactFormViewModel() {
     if (!siteKey) return;
 
     let active = true;
-    void loadTurnstile(document, window).then((turnstile) => {
-      const container = turnstileContainerRef.current;
-      if (!active || !container || turnstileWidgetId.current) return;
+    void loadTurnstile(document, window)
+      .then((turnstile) => {
+        const container = turnstileContainerRef.current;
+        if (!active || !container || turnstileWidgetId.current) return;
 
-      turnstileWidgetId.current = turnstile.render(container, {
-        sitekey: siteKey,
-        theme: 'light',
-        action: 'contact',
-        callback: setTurnstileToken,
-        'expired-callback': () => setTurnstileToken(''),
-        'error-callback': () => setTurnstileToken(''),
+        turnstileWidgetId.current = turnstile.render(container, {
+          sitekey: siteKey,
+          theme: 'light',
+          action: 'contact',
+          callback: setTurnstileToken,
+          'expired-callback': () => setTurnstileToken(''),
+          'error-callback': () => setTurnstileToken(''),
+        });
+        setTurnstileReady(true);
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        dispatch({ type: 'turnstile-unavailable' });
+        console.warn('Turnstile initialization failed', error);
       });
-    }, () => {
-      // A failed script load leaves the form without a token.
-    });
 
     return () => {
       active = false;
@@ -44,6 +50,8 @@ export function useContactFormViewModel() {
 
   const submit: SubmitEventHandler<HTMLFormElement> = async (event) => {
     event.preventDefault();
+    if (!turnstileReady) return;
+
     const form = event.currentTarget;
     const formData = new FormData(form);
 
@@ -68,5 +76,5 @@ export function useContactFormViewModel() {
     }
   };
 
-  return { status, feedback, siteKey, turnstileContainerRef, submit };
+  return { status, feedback, siteKey, turnstileReady, turnstileContainerRef, submit };
 }

@@ -4,7 +4,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { useContactFormViewModel } from '../viewModels/useContactFormViewModel';
 
 export function ContactForm() {
-  const { status, feedback, siteKey, turnstileContainerRef, submit } = useContactFormViewModel();
+  const { status, feedback, siteKey, turnstileReady, turnstileContainerRef, submit } =
+    useContactFormViewModel();
   const sending = status === 'sending';
   const sent = status === 'success';
   const SubmitIcon = sending ? LoaderCircle : sent ? Check : Send;
@@ -51,7 +52,11 @@ export function ContactForm() {
         <p className="save-feedback" data-status={status} aria-live="polite">
           {feedback}
         </p>
-        <button className="arcade-button save-submit" type="submit" disabled={sending || !siteKey}>
+        <button
+          className="arcade-button save-submit"
+          type="submit"
+          disabled={sending || !siteKey || !turnstileReady}
+        >
           <SubmitIcon aria-hidden="true" />
           {sending ? 'Sending' : sent ? 'Sent' : 'Send message'}
         </button>
