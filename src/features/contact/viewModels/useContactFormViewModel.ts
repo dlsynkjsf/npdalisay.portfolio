@@ -35,7 +35,7 @@ export function useContactFormViewModel() {
       .catch((error: unknown) => {
         if (!active) return;
         dispatch({ type: 'turnstile-unavailable' });
-        console.warn('Turnstile initialization failed', error);
+        console.warn('Turnstile initialization failed', error instanceof Error ? error.name : 'unknown error');
       });
 
     return () => {
