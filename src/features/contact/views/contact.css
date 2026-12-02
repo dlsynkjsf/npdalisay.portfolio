@@ -118,6 +118,7 @@
   box-shadow: none;
 }
 
+.honeypot,
 .save-form label:has(> input[name='companyWebsite']) {
   position: absolute;
   left: -9999px;

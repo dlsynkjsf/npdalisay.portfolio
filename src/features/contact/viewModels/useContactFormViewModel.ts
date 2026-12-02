@@ -2,7 +2,8 @@ import { type SubmitEventHandler, useEffect, useReducer, useRef, useState } from
 import { useSound } from '@/src/shared/viewModels/sound';
 import { buildContactPayload, sendContactMessage } from '../models/contact-api';
 import { contactReducer, initialContactState } from '../models/contact-state';
-import { loadTurnstile, resolveSiteKey } from '../models/turnstile';
+import { resolveSiteKey } from '../models/turnstile';
+import { loadTurnstile } from './turnstile-loader';
 
 export function useContactFormViewModel() {
   const [{ status, feedback }, dispatch] = useReducer(contactReducer, initialContactState);
@@ -17,7 +18,8 @@ export function useContactFormViewModel() {
     if (!siteKey) return;
 
     let active = true;
-    void loadTurnstile(document, window)
+    const loading = new AbortController();
+    void loadTurnstile(document, window, loading.signal)
       .then((turnstile) => {
         const container = turnstileContainerRef.current;
         if (!active || !container || turnstileWidgetId.current) return;
@@ -40,6 +42,7 @@ export function useContactFormViewModel() {
 
     return () => {
       active = false;
+      loading.abort();
     };
   }, [siteKey]);
 
