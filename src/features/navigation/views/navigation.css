@@ -104,6 +104,13 @@
   --dock-h: 0px;
 }
 
+/* Desktop fallback matching the persistent HUD, so jumps from the title screen clear it. */
+@media (width > 980px) {
+  :root {
+    --hud-h: calc(68px + var(--frame-gutter));
+  }
+}
+
 .dock-controller,
 .chip-settings {
   display: none;
