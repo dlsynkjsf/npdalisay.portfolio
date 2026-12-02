@@ -28,3 +28,10 @@ test('blink changes only the eye row', () => {
   expect(idle.map((row, index) => row === blink[index] ? -1 : index).filter(index => index >= 0))
     .toEqual([10])
 })
+
+test('nikoRows returns the cached arrays', () => {
+  for (const pose of poses) {
+    for (const blink of [false, true]) expect(nikoRows(pose, blink)).toBe(nikoRows(pose, blink))
+  }
+  expect(nikoRows('idle', true)).not.toBe(nikoRows('idle', false))
+})

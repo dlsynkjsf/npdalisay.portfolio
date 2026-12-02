@@ -15,6 +15,10 @@ import {
   zoneAt,
   zoneForSections,
   zoneMix,
+  zoneMixInto,
+  autoJump,
+  liftAt,
+  obstaclesNear,
   collapseMarks,
   type ZoneMark,
 } from './world'
@@ -41,6 +45,14 @@ describe('zones', () => {
     expect(zoneMix(marks, 964).lv).toBe(0)
     expect(zoneMix(marks, 1000).lv).toBe(0.5)
     expect(zoneMix(marks, 1036).lv).toBe(1)
+  })
+
+  it('zoneMixInto matches zoneMix and reuses the object', () => {
+    const out = { from: 'save' as ZoneId, to: 'save' as ZoneId, lv: 0 }
+    for (const wx of [-50, 900, 964, 1000, 1020, 1036, 2000]) {
+      expect(zoneMixInto(out, marks, wx)).toBe(out)
+      expect(out).toEqual(zoneMix(marks, wx))
+    }
   })
 
   it('pickZone dithers', () => {
@@ -126,5 +138,22 @@ describe('decoration auto-jump', () => {
       expect(simulateDecoration(only(zone), 0, 20000).maxTop).toBeGreaterThanOrEqual(0)
     }
     expect(STRIP_H).toBe(50)
+  })
+})
+
+describe('liftAt', () => {
+  it('matches the array-based reference computation', () => {
+    for (const zone of ALL) {
+      const m = only(zone)
+      for (let wx = 60; wx < 1500; wx++) {
+        const ground = heightAt(wx + NIKO_W / 2)
+        let expected = 0
+        for (const o of obstaclesNear(m, wx, 40)) {
+          const arc = autoJump([o], wx)
+          if (arc > 0) expected = Math.max(expected, arc + Math.max(0, heightAt(o.x + 3) - ground))
+        }
+        expect(liftAt(m, wx)).toBe(expected)
+      }
+    }
   })
 })

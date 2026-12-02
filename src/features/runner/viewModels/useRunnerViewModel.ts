@@ -58,7 +58,6 @@ export function useRunnerViewModel({
     () => window.matchMedia(REDUCED_QUERY).matches,
   );
   const [mode, setMode] = useState<GameMode>('decoration');
-  const [score, setScore] = useState(0);
   const [best, setBest] = useState(() => readBest(bestStorage()));
   const [announcement, setAnnouncement] = useState('');
   const game = useRef<GameSession | null>(null);
@@ -96,7 +95,6 @@ export function useRunnerViewModel({
       best,
       flashUntil: 0,
     };
-    setScore(0);
     setMode('playing');
     setAnnouncement('Runner game started. Press Space to jump.');
   }, [best, engine, reduced, sectionZone, visible]);
@@ -129,7 +127,6 @@ export function useRunnerViewModel({
 
       if (jumped) play('jump');
       if (next.score !== previous.score) {
-        setScore(next.score);
         if (Math.floor(next.score / 100) > Math.floor(previous.score / 100))
           play('milestone');
       }
@@ -224,7 +221,6 @@ export function useRunnerViewModel({
     zone: sectionZone,
     engine,
     mode,
-    score,
     best,
     announcement,
     start,

@@ -39,8 +39,20 @@ const LEGS: Record<NikoPose, readonly string[]> = {
   jump: ['...OPPPPPPPPPPO...', '..OPPPPPOOPPPPPO..', '..OFFFFO..OFFFFO..', '..OOOOOO..OOOOOO..', '..................'],
 }
 
-export function nikoRows(pose: NikoPose, blink: boolean): readonly string[] {
+function buildRows(pose: NikoPose, blink: boolean): readonly string[] {
   const head = HEAD.slice()
   if (blink) head[10] = BLINK_ROW
-  return [...head, ...ARMS, ...LEGS[pose]]
+  return Object.freeze([...head, ...ARMS, ...LEGS[pose]])
+}
+
+const ROW_CACHE: Record<NikoPose, readonly [readonly string[], readonly string[]]> = {
+  idle: [buildRows('idle', false), buildRows('idle', true)],
+  runA: [buildRows('runA', false), buildRows('runA', true)],
+  runB: [buildRows('runB', false), buildRows('runB', true)],
+  jump: [buildRows('jump', false), buildRows('jump', true)],
+}
+
+/** Cached, frozen rows: the same array comes back for the same pose and blink state. */
+export function nikoRows(pose: NikoPose, blink: boolean): readonly string[] {
+  return ROW_CACHE[pose][blink ? 1 : 0]
 }

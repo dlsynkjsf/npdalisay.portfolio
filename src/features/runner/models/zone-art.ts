@@ -159,6 +159,8 @@ export function groundColor(kind: GroundKind, wx: number, y: number, depth: numb
   }
 }
 
+const SHELF_OFFSETS = [10, 18] as const
+
 /** Paints one parallax layer at half scroll speed into `b` (0 = transparent). */
 export function drawFar(b: Uint32Array, W: number, baseY: number, kind: FarKind, wx0: number, t: number): void {
   const FC = 22
@@ -182,7 +184,7 @@ export function drawFar(b: Uint32Array, W: number, baseY: number, kind: FarKind,
       }
     } else if (kind === 'shelves') {
       for (let x = 0; x < FC; x++) {
-        for (const sy of [10, 18]) {
+        for (const sy of SHELF_OFFSETS) {
           const py = baseY - sy
           put(x0 + x, py, PK.oxs)
           if (hash(c * 31 + x) > 0.62) for (let k = 1; k <= 3; k++) put(x0 + x, py - k, hash(c * 7 + x) > 0.5 ? PK.oxs : PK.bg)

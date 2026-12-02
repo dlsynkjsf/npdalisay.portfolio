@@ -48,13 +48,19 @@ export function heightAt(wx: number): number {
 
 export type ZoneMix = { from: ZoneId; to: ZoneId; lv: number }
 
-export function zoneMix(marks: readonly ZoneMark[], wx: number): ZoneMix {
+/** Writes the zone blend at `wx` into `out`, so per-column callers can reuse one object. */
+export function zoneMixInto(out: ZoneMix, marks: readonly ZoneMark[], wx: number): ZoneMix {
   let k = 0
   for (let i = 0; i < marks.length; i++) if (marks[i].at - BLEND <= wx) k = i
   const to = marks[k].zone
-  const from = k > 0 ? marks[k - 1].zone : to
-  const lv = k > 0 ? clamp((wx - (marks[k].at - BLEND)) / (2 * BLEND), 0, 1) : 1
-  return { from, to, lv }
+  out.to = to
+  out.from = k > 0 ? marks[k - 1].zone : to
+  out.lv = k > 0 ? clamp((wx - (marks[k].at - BLEND)) / (2 * BLEND), 0, 1) : 1
+  return out
+}
+
+export function zoneMix(marks: readonly ZoneMark[], wx: number): ZoneMix {
+  return zoneMixInto({ from: 'street', to: 'street', lv: 1 }, marks, wx)
 }
 
 export function pickZone(m: ZoneMix, x: number, y: number): ZoneId {
@@ -133,14 +139,17 @@ export function chunkProp(marks: readonly ZoneMark[], c: number): { x: number; k
 /** Lift in art px for a character whose sprite left edge is at `nikoX`, from a sine arc over each obstacle. */
 export function autoJump(obstacles: readonly ChunkObstacle[], nikoX: number): number {
   let lift = 0
-  const half = JUMP_SPAN / 2
-  for (const o of obstacles) {
-    const dx = o.x + o.w / 2 - (nikoX + NIKO_W / 2)
-    if (Math.abs(dx) >= half) continue
-    const peak = Math.min(11, o.h + 4)
-    lift = Math.max(lift, Math.round(peak * Math.sin((Math.PI * (half - dx)) / JUMP_SPAN)))
-  }
+  for (const o of obstacles) lift = Math.max(lift, arcLift(o, nikoX))
   return lift
+}
+
+/** Sine-arc lift for one obstacle (0 when out of reach). */
+function arcLift(o: ChunkObstacle, nikoX: number): number {
+  const half = JUMP_SPAN / 2
+  const dx = o.x + o.w / 2 - (nikoX + NIKO_W / 2)
+  if (Math.abs(dx) >= half) return 0
+  const peak = Math.min(11, o.h + 4)
+  return Math.round(peak * Math.sin((Math.PI * (half - dx)) / JUMP_SPAN))
 }
 
 export function obstaclesNear(marks: readonly ZoneMark[], wx: number, reach: number): ChunkObstacle[] {
@@ -159,8 +168,11 @@ export function obstaclesNear(marks: readonly ZoneMark[], wx: number, reach: num
 export function liftAt(marks: readonly ZoneMark[], nikoWorldX: number): number {
   const ground = heightAt(nikoWorldX + NIKO_W / 2)
   let lift = 0
-  for (const o of obstaclesNear(marks, nikoWorldX, 40)) {
-    const arc = autoJump([o], nikoWorldX)
+  // Same chunk range as obstaclesNear(marks, nikoWorldX, 40), without building arrays.
+  for (let c = Math.floor((nikoWorldX - 40) / CHUNK) - 1; c * CHUNK < nikoWorldX + 40; c++) {
+    const o = chunkObstacle(marks, c)
+    if (!o) continue
+    const arc = arcLift(o, nikoWorldX)
     if (arc > 0) lift = Math.max(lift, arc + Math.max(0, heightAt(o.x + 3) - ground))
   }
   return lift

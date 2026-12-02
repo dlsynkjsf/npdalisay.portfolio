@@ -14,7 +14,7 @@ import {
   liftAt,
   pickZone,
   nikoXFor,
-  zoneMix,
+  zoneMixInto,
   type ZoneMark,
   type ZoneMix,
 } from './world'
@@ -49,57 +49,100 @@ const TILE_PAL = Object.fromEntries(
   ]),
 ) as unknown as Record<AiMarkId, SpritePalette>
 
-// Reused across frames so the loop allocates nothing.
-let fromZone: ZoneId[] = []
-let toZone: ZoneId[] = []
-let levels = new Float32Array(0)
-let columnTops = new Int16Array(0)
-const farBuffers = new Map<ZoneId, Uint32Array>()
+const ZONE_IDS = Object.keys(ZONES) as ZoneId[]
 
-function ensureScratch(W: number) {
-  if (levels.length >= W) return
-  fromZone = Array.from({ length: W }, () => 'street' as ZoneId)
-  toZone = Array.from({ length: W }, () => 'street' as ZoneId)
-  levels = new Float32Array(W)
-  columnTops = new Int16Array(W)
+/** Both blink colors per prop kind, built once: index 0 is `b`, index 1 is `a`. */
+const BLINK_PALS: Record<string, readonly [SpritePalette, SpritePalette] | undefined> = Object.fromEntries(
+  Object.entries(PROP_SPRITES).map(([kind, sprite]) => [
+    kind,
+    sprite.blink
+      ? ([
+          { ...sprite.pal, [sprite.blink.glyph]: sprite.blink.b },
+          { ...sprite.pal, [sprite.blink.glyph]: sprite.blink.a },
+        ] as const)
+      : undefined,
+  ]),
+)
+
+/** Buffers reused across frames. The caller owns one per canvas and passes it to every frame. */
+export type RunnerScratch = {
+  capacity: number
+  fromZone: ZoneId[]
+  toZone: ZoneId[]
+  levels: Float32Array
+  columnTops: Int16Array
+  mix: ZoneMix
+  used: Record<ZoneId, boolean>
+  crystals: number[]
+  farBuffers: Map<ZoneId, Uint32Array>
 }
 
-function farBuffer(zone: ZoneId, size: number): Uint32Array {
-  let buffer = farBuffers.get(zone)
+export function createRunnerScratch(W = 0): RunnerScratch {
+  return {
+    capacity: W,
+    fromZone: Array.from({ length: W }, () => 'street' as ZoneId),
+    toZone: Array.from({ length: W }, () => 'street' as ZoneId),
+    levels: new Float32Array(W),
+    columnTops: new Int16Array(W),
+    mix: { from: 'street', to: 'street', lv: 1 },
+    used: Object.fromEntries(ZONE_IDS.map((id) => [id, false])) as Record<ZoneId, boolean>,
+    crystals: [],
+    farBuffers: new Map(),
+  }
+}
+
+function ensureScratch(scratch: RunnerScratch, W: number) {
+  if (scratch.capacity >= W) return
+  const fresh = createRunnerScratch(W)
+  scratch.capacity = W
+  scratch.fromZone = fresh.fromZone
+  scratch.toZone = fresh.toZone
+  scratch.levels = fresh.levels
+  scratch.columnTops = fresh.columnTops
+}
+
+function farBuffer(scratch: RunnerScratch, zone: ZoneId, size: number): Uint32Array {
+  let buffer = scratch.farBuffers.get(zone)
   if (!buffer || buffer.length !== size) {
     buffer = new Uint32Array(size)
-    farBuffers.set(zone, buffer)
+    scratch.farBuffers.set(zone, buffer)
   }
   return buffer
 }
 
-/** Ports the prototype's `drawRunner`: blended zones, terrain, props, obstacles, crystal, followers, Niko. */
+function nearCrystal(crystals: readonly number[], x: number): boolean {
+  for (let i = 0; i < crystals.length; i++) if (x > crystals[i] - 16 && x < crystals[i] + 16) return true
+  return false
+}
+
+/**
+ * Ports the prototype's `drawRunner`: blended zones, terrain, props, obstacles, crystal, followers, Niko.
+ * All typed buffers and per-column state live in `scratch`. Per frame it still allocates the small
+ * chunk prop/obstacle records (about 30) and the returned `nikoBox`.
+ */
 export function composeRunnerFrame(
   out: Uint32Array,
   W: number,
   state: RunnerFrameState,
+  scratch: RunnerScratch,
 ): { nikoBox: NikoBox } {
   const { marks, reduced, game } = state
   const t = reduced ? 0 : state.t
   const wx0 = Math.floor(state.world)
   const nikoX = game ? GAME.NIKO_X : nikoXFor(W)
   const size = W * STRIP_H
-  ensureScratch(W)
-
-  const used = new Set<ZoneId>()
-  const mix1: ZoneMix = { from: 'street', to: 'street', lv: 1 }
+  ensureScratch(scratch, W)
+  const { fromZone, toZone, levels, columnTops, mix: mix1, used, crystals } = scratch
+  for (let i = 0; i < ZONE_IDS.length; i++) used[ZONE_IDS[i]] = false
   for (let x = 0; x < W; x++) {
-    const m = zoneMix(marks, wx0 + x)
-    fromZone[x] = m.from
-    toZone[x] = m.to
-    levels[x] = m.lv
-    used.add(m.from)
-    used.add(m.to)
+    zoneMixInto(mix1, marks, wx0 + x)
+    fromZone[x] = mix1.from
+    toZone[x] = mix1.to
+    levels[x] = mix1.lv
+    used[mix1.from] = true
+    used[mix1.to] = true
     const top = BASE_Y - heightAt(wx0 + x)
     columnTops[x] = top
-    mix1.from = m.from
-    mix1.to = m.to
-    mix1.lv = m.lv
     for (let y = 0; y < STRIP_H; y++) {
       const zone = ZONES[pickZone(mix1, wx0 + x, y)]
       out[y * W + x] =
@@ -109,8 +152,10 @@ export function composeRunnerFrame(
     }
   }
 
-  for (const zone of used) {
-    const buffer = farBuffer(zone, size)
+  for (let i = 0; i < ZONE_IDS.length; i++) {
+    const zone = ZONE_IDS[i]
+    if (!used[zone]) continue
+    const buffer = farBuffer(scratch, zone, size)
     buffer.fill(0)
     drawFar(buffer, W, BASE_Y - 2, ZONES[zone].far, wx0, t)
   }
@@ -119,21 +164,19 @@ export function composeRunnerFrame(
     mix1.to = toZone[x]
     mix1.lv = levels[x]
     for (let y = 0; y < columnTops[x]; y++) {
-      const v = farBuffers.get(pickZone(mix1, wx0 + x, y))![y * W + x]
+      const v = scratch.farBuffers.get(pickZone(mix1, wx0 + x, y))![y * W + x]
       if (v) out[y * W + x] = v
     }
   }
 
-  const crystals = game ? [] : marks.filter((m) => m.zone === 'save').map(crystalX)
+  crystals.length = 0
+  if (!game) for (let i = 0; i < marks.length; i++) if (marks[i].zone === 'save') crystals.push(crystalX(marks[i]))
   for (let c = Math.floor(wx0 / CHUNK) - 1; c * CHUNK < wx0 + W + CHUNK; c++) {
     const prop = chunkProp(marks, c)
-    if (prop && !crystals.some((cx) => prop.x > cx - 16 && prop.x < cx + 16)) {
+    if (prop && !nearCrystal(crystals, prop.x)) {
       const sprite = PROP_SPRITES[prop.kind]
-      let pal = sprite.pal
-      if (sprite.blink && !reduced) {
-        const { glyph, a, b } = sprite.blink
-        pal = { ...pal, [glyph]: Math.floor(t / 420 + c) % 2 ? a : b }
-      }
+      const blinkPals = reduced ? undefined : BLINK_PALS[prop.kind]
+      const pal = blinkPals ? blinkPals[Math.floor(t / 420 + c) % 2 ? 1 : 0] : sprite.pal
       paintSprite(out, W, sprite.rows, prop.x - wx0, BASE_Y - heightAt(prop.x + 2) - sprite.rows.length, pal)
     }
     const obstacle = game ? null : chunkObstacle(marks, c)
@@ -152,7 +195,8 @@ export function composeRunnerFrame(
   }
 
   const crystalFrame = SAVE_CRYSTAL.frames[Math.floor(t / 450) % 2]
-  for (const cx of crystals) {
+  for (let i = 0; i < crystals.length; i++) {
+    const cx = crystals[i]
     paintSprite(out, W, crystalFrame, cx - wx0, BASE_Y - heightAt(cx + 6) - crystalFrame.length, SAVE_CRYSTAL.pal)
   }
 
@@ -170,7 +214,7 @@ export function composeRunnerFrame(
   const pose = (game ? !game.grounded : lift > 1) ? 'jump' : !state.moving || reduced ? 'idle' : Math.floor(state.world / 5) % 2 ? 'runA' : 'runB'
   const feet = BASE_Y - heightAt(wx0 + nikoX + NIKO_W / 2)
   const y = feet - NIKO_H - lift - (pose === 'runB' ? 1 : 0)
-  paintSprite(out, W, nikoRows(pose, t % 3200 < 140), nikoX, y, NIKO_PAL)
+  paintSprite(out, W, nikoRows(pose, !reduced && t % 3200 < 140), nikoX, y, NIKO_PAL)
 
   return { nikoBox: { x: nikoX, y, w: NIKO_W, h: NIKO_H } }
 }

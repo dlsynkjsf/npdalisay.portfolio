@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { PK } from '@/src/shared/models/pixel';
 import { gameAvailable, keysCaptured } from '../models/game';
 import { drawNumber } from '../models/pixel-digits';
-import { composeRunnerFrame } from '../models/runner-frame';
+import { composeRunnerFrame, createRunnerScratch } from '../models/runner-frame';
 import { STRIP_H } from '../models/world';
 import { useRunnerViewModel } from '../viewModels/useRunnerViewModel';
 
@@ -33,6 +33,7 @@ export function RunnerStrip({
     advanceGame,
   } = vm;
   const active = keysCaptured(mode);
+  const redrawZone = reduced ? zone : null;
 
   useLayoutEffect(() => {
     if (!active && visible && document.activeElement === stripRef.current) {
@@ -104,6 +105,7 @@ export function RunnerStrip({
 
     const image = context.createImageData(W, STRIP_H);
     const pixels = new Uint32Array(image.data.buffer);
+    const scratch = createRunnerScratch(W);
     let request: number | null = null;
     let inView = false;
     let lastFrame: number | null = null;
@@ -119,7 +121,7 @@ export function RunnerStrip({
         reduced,
         followers: !game && engine.followers,
         game: game?.state,
-      });
+      }, scratch);
       if (game) {
         const current = String(game.state.score);
         const high = `HI ${game.best}`;
@@ -202,8 +204,8 @@ export function RunnerStrip({
       observer.disconnect();
       document.removeEventListener('visibilitychange', updateLoop);
     };
-    // `zone` is a dependency so the static reduced-motion frame redraws when the section changes.
-  }, [visible, reduced, W, RP, zone, engine, advanceGame, pauseGame]);
+    // The static reduced-motion frame redraws on a zone change; the live loop reads the zone itself.
+  }, [visible, reduced, W, RP, redrawZone, engine, advanceGame, pauseGame]);
 
   const startFromButton = () => {
     stripRef.current?.focus({ preventScroll: true });
