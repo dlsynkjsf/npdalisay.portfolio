@@ -32,6 +32,7 @@
 .slab:hover .slab-in, .slab:focus-visible .slab-in, .slab[aria-pressed='true'] .slab-in { translate: 0 -6px; box-shadow: var(--notch), 8px 14px 0 0 var(--oxide-dark); background: var(--paper-raised); }
 .slab.hi:hover .slab-in, .slab.hi:focus-visible .slab-in { background: var(--oxide); }
 .slab[aria-pressed='true'] .slab-in { background: var(--blue-grey); }
+/* Wider offset on purpose: the focused slab lifts 6px and casts a shadow the ring must clear. */
 .slab:focus-visible { outline: 3px solid var(--paper-raised); outline-offset: 6px; }
 @media (min-width: 901px) {
   .slab.l1 { left: 3%; top: 26%; --rot: -7deg; }

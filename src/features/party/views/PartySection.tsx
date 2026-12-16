@@ -38,7 +38,10 @@ function onBarKey(event: KeyboardEvent<HTMLButtonElement>) {
 /** Choose your party: a summary card for the selected AI, the others benched on the right. */
 export function PartySection() {
   const narrow = useMediaQuery('(max-width: 720px)');
-  const { selected, slot, others, list, select } = usePartyViewModel();
+  // The card stacks above the list from 900px down.
+  const stacked = useMediaQuery('(max-width: 900px)');
+  const { selected, slot, others, card, list, select, announcement } =
+    usePartyViewModel();
 
   return (
     <section
@@ -52,6 +55,7 @@ export function PartySection() {
         <div className="pk-screen">
           <div className="pk-main">
             <article
+              ref={card}
               className="pk-card"
               aria-label={`Selected: ${selected.name}`}
             >
@@ -102,7 +106,9 @@ export function PartySection() {
                   className="pk-bar"
                   onKeyDown={onBarKey}
                   aria-label={`Select ${member.name}`}
-                  onClick={() => select(member.id, i)}
+                  onClick={(event) =>
+                    select(member.id, i, stacked && event.detail > 0)
+                  }
                 >
                   <span className="pk-bar-tile">
                     <Tile member={member} scale={narrow ? 3 : 4} />
@@ -117,6 +123,9 @@ export function PartySection() {
                 </button>
               ))}
             </fieldset>
+            <output className="sr-only" aria-live="polite">
+              {announcement}
+            </output>
           </div>
           <div className="pk-dialogue">
             <Dialogue speaker="GUIDE" text="Choose a party member." />

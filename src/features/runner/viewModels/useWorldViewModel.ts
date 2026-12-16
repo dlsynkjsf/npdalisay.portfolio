@@ -13,16 +13,19 @@ function bestStorage(): Storage | undefined {
   }
 }
 
-/** The zone of the section crossing the middle of the viewport. */
-function zoneAtMiddle(): ZoneId {
+/** The content section crossing the middle of the viewport. */
+function sectionAtMiddle(): HTMLElement | undefined {
   const middle = window.innerHeight * 0.5;
-  const section = [
-    ...document.querySelectorAll<HTMLElement>('[data-zone]'),
-  ].find((el) => {
-    const rect = el.getBoundingClientRect();
-    return rect.top <= middle && rect.bottom > middle;
-  });
-  return (section?.dataset.zone as ZoneId | undefined) ?? 'street';
+  return [...document.querySelectorAll<HTMLElement>('[data-zone]')].find(
+    (el) => {
+      const rect = el.getBoundingClientRect();
+      return rect.top <= middle && rect.bottom > middle;
+    },
+  );
+}
+
+function zoneAtMiddle(): ZoneId {
+  return (sectionAtMiddle()?.dataset.zone as ZoneId | undefined) ?? 'street';
 }
 
 /** Background world state: the current scene, the optional runner game, and its best score. */
@@ -51,17 +54,33 @@ export function useWorldViewModel() {
     };
   }, []);
 
+  // Turning on reduced motion mid-run ends the game; the world falls back to a static frame.
+  useEffect(() => {
+    const query = window.matchMedia(REDUCED_MOTION_QUERY);
+    const stop = () => {
+      if (query.matches) setGame(false);
+    };
+    query.addEventListener('change', stop);
+    return () => query.removeEventListener('change', stop);
+  }, []);
+
   useEffect(() => {
     document.documentElement.classList.toggle('game', game);
     if (game === wasGame.current) return;
     wasGame.current = game;
-    // Focus follows the mode: into the game's Exit button, then back to whichever gamepad button is visible.
+    // Focus follows the mode: into the game's Exit button, then back to the visible gamepad button,
+    // or to the current section heading when reduced motion has removed the launcher.
     requestAnimationFrame(() => {
-      if (game) document.querySelector<HTMLElement>('.game-ui .exit')?.focus();
-      else
-        [...document.querySelectorAll<HTMLElement>('.gamepad')]
-          .find((el) => el.offsetParent !== null)
-          ?.focus();
+      if (game) {
+        document.querySelector<HTMLElement>('.game-ui .exit')?.focus();
+        return;
+      }
+      const launcher = [
+        ...document.querySelectorAll<HTMLElement>('.gamepad'),
+      ].find((el) => el.offsetParent !== null);
+      (
+        launcher ?? sectionAtMiddle()?.querySelector<HTMLElement>('h2')
+      )?.focus();
     });
   }, [game]);
 

@@ -96,6 +96,13 @@ export function selectionForFilter(
   return quests.map((q) => q.region).lastIndexOf(filter);
 }
 
+/** Legacy deep links into the World Map: `#education` opens Academy, `#experience` opens Missions. */
+export function filterForHash(hash: string): Region | null {
+  if (hash === '#education') return 'academy';
+  if (hash === '#experience') return 'missions';
+  return null;
+}
+
 /** Map coordinates as fractions of the map box: region band, landmark, label plate and one node per quest. */
 export type MapLayout = {
   band: [number, number, number, number];

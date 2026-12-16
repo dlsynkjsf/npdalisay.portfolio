@@ -1,6 +1,15 @@
 import { expect, test } from 'vitest';
 import { experience } from '@/lib/portfolio-data';
-import { isCurrentQuest } from './quest';
+import {
+  REGIONS,
+  TALL_MAP,
+  WIDE_MAP,
+  buildQuests,
+  defaultQuestIndex,
+  filterForHash,
+  isCurrentQuest,
+  selectionForFilter,
+} from './quest';
 
 test('present periods are current', () => {
   expect(isCurrentQuest('Sept 2026 — Present')).toBe(true);
@@ -18,15 +27,6 @@ test('matches the data', () => {
     experience.filter(({ period }) => isCurrentQuest(period)),
   ).toHaveLength(1);
 });
-
-import {
-  REGIONS,
-  TALL_MAP,
-  WIDE_MAP,
-  buildQuests,
-  defaultQuestIndex,
-  selectionForFilter,
-} from './quest';
 
 test('regions run Missions, Guild, Academy and every quest lands in one', () => {
   const quests = buildQuests();
@@ -61,4 +61,11 @@ test('opens on the newest mission and filters move the selection into the region
   expect(quests[selectionForFilter(quests, start, 'academy')].region).toBe(
     'academy',
   );
+});
+
+test('legacy deep links open their region', () => {
+  expect(filterForHash('#education')).toBe('academy');
+  expect(filterForHash('#experience')).toBe('missions');
+  expect(filterForHash('#quests')).toBeNull();
+  expect(filterForHash('')).toBeNull();
 });

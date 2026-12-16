@@ -115,6 +115,18 @@ html {
   scrollbar-color: var(--oxide) var(--ink);
 }
 
+/* Phone bar: 60px tall plus an 8px shadow. Focused elements stop 12px below it;
+   sections cancel most of that so anchor jumps keep their own top padding. */
+@media (max-width: 980px) {
+  html {
+    scroll-padding-top: 80px;
+  }
+  .screen,
+  .screen > .anchor {
+    scroll-margin-top: -64px;
+  }
+}
+
 ::selection {
   background: var(--oxide);
   color: var(--paper-raised);

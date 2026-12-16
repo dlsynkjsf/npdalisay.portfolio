@@ -25,7 +25,8 @@
 @media (max-width: 960px) {
   .quest-grid { grid-template-columns: 1fr; }
 }
-.screen-inner > .anchor, .anchor { display: block; height: 0; }
+#quests { position: relative; }
+#quests > .anchor { position: absolute; top: 0; left: 0; width: 0; height: 0; }
 /* quests */
 .quest-grid { grid-template-columns: 1fr 400px; gap: var(--s5); align-items: stretch; }
 .map { aspect-ratio: auto; height: clamp(300px, 46vh, 420px); }

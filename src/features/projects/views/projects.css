@@ -108,6 +108,10 @@
   .stage:not(.f) .stage-cursor { display: none; }
   .stage::before { inset: -8px; }
 }
+/* Small phones: thumbnail badges show the number only so they fit the cover. */
+@media (max-width: 480px) {
+  .stage:not(.f) .stage-word { display: none; }
+}
 /* C1/I1 · briefing is a native modal <dialog>: top layer above both bars, real focus trap, inert page */
 .brief-dialog { padding: 0; margin: auto; border: 0; background: transparent; color: inherit; width: min(980px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); overflow: auto; overscroll-behavior: contain; }
 .brief-dialog::backdrop { background: rgba(23, 24, 23, .72); }

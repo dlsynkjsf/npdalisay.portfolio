@@ -41,10 +41,11 @@ function PanelBody({
         <>
           <p>{STORY_PAGES[page]}</p>
           <div className="desc-ctl">
+            {/* aria-disabled rather than disabled: the focused pager keeps focus at the first and last page. */}
             <button
               type="button"
               className="btn"
-              disabled={page === 0}
+              aria-disabled={page === 0}
               onClick={() => turnPage(-1)}
               aria-label="Previous page"
             >
@@ -56,7 +57,7 @@ function PanelBody({
             <button
               type="button"
               className="btn"
-              disabled={page === STORY_PAGES.length - 1}
+              aria-disabled={page === STORY_PAGES.length - 1}
               onClick={() => turnPage(1)}
               aria-label="Next page"
             >

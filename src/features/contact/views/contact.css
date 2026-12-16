@@ -13,7 +13,7 @@
 .field label { align-self: flex-start; font: 600 15px/1 var(--font-menu); letter-spacing: .1em; text-transform: uppercase; background: var(--oxide-dark); color: var(--paper-raised); padding: var(--s2) var(--s3); }
 .input-wrap { position: relative; margin: 2px; }
 .input-wrap input, .input-wrap textarea { width: 100%; display: block; border: 0; padding: var(--s3) var(--s4); min-height: 48px; font: 500 18px/1.4 var(--font-menu); color: var(--ink); background: var(--paper); box-shadow: inset 4px 4px 0 0 rgba(23,24,23,.22), var(--notch-s); caret-color: var(--oxide); resize: vertical; border-radius: 0; }
-.input-wrap input:focus, .input-wrap textarea:focus { outline: 3px solid var(--blue-grey); outline-offset: 4px; background: #fffaf0; }
+.input-wrap input:focus, .input-wrap textarea:focus { outline: 3px solid var(--ink); outline-offset: 3px; background: #fffaf0; }
 .caret { position: absolute; left: var(--s4); top: 14px; width: 12px; height: 22px; background: var(--ink); pointer-events: none; }
 .input-wrap:focus-within .caret { display: none; }
 @media (prefers-reduced-motion: no-preference) {
@@ -58,8 +58,9 @@
 .save-txt { gap: 2px; justify-content: center; }
 /* M6 · contact preview note */
 .form-note { margin: var(--s2) 0 0; font: 400 15px/1.5 var(--font-body); color: var(--ink-muted); }
-/* I10 · form fields use the same ink focus ring */
-.input-wrap input:focus, .input-wrap textarea:focus { outline-color: var(--ink); }
+/* Footer link: full tap target, light ring over the dark world. */
+.foot a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s1); color: inherit; }
+.foot a:focus-visible { outline-color: var(--paper-raised); }
 
 /* Spam trap: kept off-screen for people, still in the form for bots. */
 .honeypot { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }

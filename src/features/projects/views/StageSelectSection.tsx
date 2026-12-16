@@ -97,7 +97,8 @@ export function StageSelectSection() {
               <span className="stage-img">
                 <img src={p.image} alt={`${p.title} project cover`} />
                 <span className="stage-no">
-                  {stageLabel(p.number).toUpperCase()}
+                  <span className="stage-word">STAGE </span>
+                  {p.number}
                 </span>
                 <span className="stage-cursor" aria-hidden="true">
                   ▶

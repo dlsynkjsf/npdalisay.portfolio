@@ -14,8 +14,8 @@ import { useWorldMapViewModel } from '../viewModels/useWorldMapViewModel';
 import { drawMap } from './map-renderer';
 import './quest-log.css';
 
-/** Below this map width the regions stack as horizontal bands. */
-const TALL_BELOW = 620;
+/** Below this map width the regions stack as horizontal bands. Laptops from 981px (about 490px of map) keep the wide map. */
+const TALL_BELOW = 440;
 const regionOf = (id: Region) => REGIONS.find((r) => r.id === id)!;
 
 function Filters({
@@ -86,10 +86,11 @@ export function WorldMapSection() {
       className="screen"
       aria-labelledby="quests-title"
     >
+      {/* Legacy deep-link targets, pinned to the section top so they land like #quests. */}
+      <span id="experience" className="anchor" />
+      <span id="education" className="anchor" />
       <div className="screen-inner">
         <SectionBanner id="quests-title" {...sectionTitles.quests} />
-        <span id="experience" className="anchor" />
-        <span id="education" className="anchor" />
         <Filters
           filter={filter}
           setFilter={setFilter}

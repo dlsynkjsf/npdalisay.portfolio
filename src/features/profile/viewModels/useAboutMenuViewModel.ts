@@ -33,7 +33,7 @@ export function useAboutMenuViewModel() {
       setHover(null);
       const opener = trigger.current;
       trigger.current = null;
-      if (opener && focus !== document.body && focus !== opener) {
+      if (opener && focus !== opener) {
         quiet.current = true;
         opener.focus();
         quiet.current = false;
@@ -65,13 +65,17 @@ export function useAboutMenuViewModel() {
     trigger.current = button;
     setPinned((current) => {
       const next = current === id ? null : id;
-      // Pinning moves focus to the panel's first action (Story paging, Send email, Download résumé).
+      // Pinning reveals the panel (it sits below the slabs on phones), then focuses its first
+      // action: Story paging, Send email, Download résumé.
       if (next)
-        requestAnimationFrame(() =>
-          panel.current
-            ?.querySelector<HTMLElement>('a, button:not([disabled])')
-            ?.focus(),
-        );
+        requestAnimationFrame(() => {
+          const el = panel.current;
+          if (!el) return;
+          el.scrollIntoView({ block: 'nearest' });
+          el.querySelector<HTMLElement>(
+            'a, button:not([aria-disabled="true"])',
+          )?.focus({ preventScroll: true });
+        });
       return next;
     });
   }, []);

@@ -15,12 +15,14 @@ import { WorldCanvas, useWorldViewModel } from '@/src/features/runner';
 import { TitleScreen } from '@/src/features/title-screen';
 import { ClickSparks } from '@/src/shared/components/ClickSparks';
 import { useActiveSections } from '@/src/shared/hooks/useActiveSections';
+import { useInitialHashScroll } from '@/src/shared/hooks/useInitialHashScroll';
 import { SoundProvider } from '@/src/shared/viewModels/sound';
 
 function Arcade() {
   const active = useActiveSections(trackedSectionIds);
   const showBar = useHudVisibility(active);
   const world = useWorldViewModel();
+  useInitialHashScroll();
 
   return (
     <>
