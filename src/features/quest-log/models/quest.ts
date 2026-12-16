@@ -1,4 +1,5 @@
 import { education, experience } from '@/lib/portfolio-data';
+import { fragmentId } from '@/src/shared/models/fragment';
 
 export type Region = 'missions' | 'guild' | 'academy';
 export type RegionFilter = Region | 'all';
@@ -98,8 +99,9 @@ export function selectionForFilter(
 
 /** Legacy deep links into the World Map: `#education` opens Academy, `#experience` opens Missions. */
 export function filterForHash(hash: string): Region | null {
-  if (hash === '#education') return 'academy';
-  if (hash === '#experience') return 'missions';
+  const id = fragmentId(hash);
+  if (id === 'education') return 'academy';
+  if (id === 'experience') return 'missions';
   return null;
 }
 

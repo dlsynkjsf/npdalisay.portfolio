@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { fragmentId } from '../models/fragment';
 
 /**
  * The browser tries the URL's #fragment before React has rendered the sections, so deep links
@@ -7,7 +8,7 @@ import { useEffect } from 'react';
  */
 export function useInitialHashScroll() {
   useEffect(() => {
-    const id = decodeURIComponent(window.location.hash.slice(1));
+    const id = fragmentId(window.location.hash);
     if (!id) return;
     let landed = -1;
     const land = () => {

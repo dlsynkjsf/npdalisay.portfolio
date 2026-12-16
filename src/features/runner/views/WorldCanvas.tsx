@@ -187,7 +187,8 @@ export function WorldCanvas({
         dirty = true;
       }
       if (blend < 1) {
-        blend = Math.min(1, blend + dt / 800);
+        // Reduced motion (even when switched on mid-blend) jumps straight to the destination scene.
+        blend = reduced ? 1 : Math.min(1, blend + dt / 800);
         dirty = true;
       }
       if (run && !run.over) {

@@ -66,6 +66,8 @@ test('opens on the newest mission and filters move the selection into the region
 test('legacy deep links open their region', () => {
   expect(filterForHash('#education')).toBe('academy');
   expect(filterForHash('#experience')).toBe('missions');
+  expect(filterForHash('#%65ducation')).toBe('academy');
+  expect(filterForHash('#bad%')).toBeNull();
   expect(filterForHash('#quests')).toBeNull();
   expect(filterForHash('')).toBeNull();
 });
