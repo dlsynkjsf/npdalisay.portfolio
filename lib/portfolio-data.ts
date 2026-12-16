@@ -132,7 +132,7 @@ export const experience = [
     role: 'Full-Stack Developer Intern',
     organization: 'Alphaexplora IT Services',
     detail:
-      'Currently developing high-performance full-stack applications by integrating React UIs with Node.js REST APIs and PostgreSQL.',
+      'Developed high-performance full-stack applications by integrating React UIs with Node.js REST APIs and PostgreSQL.',
   },
   {
     period: 'May — Aug 2026',

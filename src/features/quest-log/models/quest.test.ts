@@ -6,7 +6,7 @@ import {
   WIDE_MAP,
   buildQuests,
   defaultQuestIndex,
-  filterForHash,
+  deepLink,
   isCurrentQuest,
   selectionForFilter,
 } from './quest';
@@ -63,11 +63,24 @@ test('opens on the newest mission and filters move the selection into the region
   );
 });
 
-test('legacy deep links open their region', () => {
-  expect(filterForHash('#education')).toBe('academy');
-  expect(filterForHash('#experience')).toBe('missions');
-  expect(filterForHash('#%65ducation')).toBe('academy');
-  expect(filterForHash('#bad%')).toBeNull();
-  expect(filterForHash('#quests')).toBeNull();
-  expect(filterForHash('')).toBeNull();
+test('legacy deep links: education opens Academy, experience shows missions and guild work', () => {
+  const quests = buildQuests();
+  const start = defaultQuestIndex(quests);
+  const education = deepLink(quests, start, '#education')!;
+  expect(education.filter).toBe('academy');
+  expect(quests[education.selected].region).toBe('academy');
+  expect(deepLink(quests, start, '#%65ducation')?.filter).toBe('academy');
+
+  expect(deepLink(quests, start, '#experience')).toEqual({
+    filter: 'all',
+    selected: start,
+  });
+  // Arriving from an Academy quest moves the selection back to the newest mission.
+  expect(deepLink(quests, education.selected, '#experience')?.selected).toBe(
+    start,
+  );
+
+  expect(deepLink(quests, start, '#bad%')).toBeNull();
+  expect(deepLink(quests, start, '#quests')).toBeNull();
+  expect(deepLink(quests, start, '')).toBeNull();
 });

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import {
   buildQuests,
+  deepLink,
   defaultQuestIndex,
-  filterForHash,
   selectionForFilter,
   type Region,
   type RegionFilter,
@@ -10,39 +10,48 @@ import {
 
 const quests = buildQuests();
 
-function initialFilter(): RegionFilter {
-  return filterForHash(window.location.hash) ?? 'all';
+type MapState = { filter: RegionFilter; selected: number };
+
+function initialState(): MapState {
+  const start = defaultQuestIndex(quests);
+  return (
+    deepLink(quests, start, window.location.hash) ?? {
+      filter: 'all',
+      selected: start,
+    }
+  );
 }
 
 /** World map state: the selected quest and the region filter shared by the map and the log. */
 export function useWorldMapViewModel() {
-  const [filter, setFilterState] = useState<RegionFilter>(initialFilter);
-  const [selected, setSelected] = useState(() =>
-    selectionForFilter(quests, defaultQuestIndex(quests), initialFilter()),
-  );
+  const [{ filter, selected }, setState] = useState<MapState>(initialState);
 
-  const setFilter = (next: RegionFilter) => {
-    setFilterState(next);
-    setSelected((current) => selectionForFilter(quests, current, next));
-  };
+  const setFilter = (next: RegionFilter) =>
+    setState((current) => ({
+      filter: next,
+      selected: selectionForFilter(quests, current.selected, next),
+    }));
 
-  // `#education` and `#experience` links opened while the page is up switch the filter too.
+  // `#education` and `#experience` links opened while the page is up update the map too.
   useEffect(() => {
-    const onHash = () => {
-      const next = filterForHash(window.location.hash);
-      if (!next) return;
-      setFilterState(next);
-      setSelected((current) => selectionForFilter(quests, current, next));
-    };
+    const onHash = () =>
+      setState(
+        (current) =>
+          deepLink(quests, current.selected, window.location.hash) ?? current,
+      );
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
   /** Picking a node outside the filter switches the filter to its region. */
-  const selectQuest = (index: number, region: Region) => {
-    if (filter !== 'all' && filter !== region) setFilterState(region);
-    setSelected(index);
-  };
+  const selectQuest = (index: number, region: Region) =>
+    setState((current) => ({
+      filter:
+        current.filter !== 'all' && current.filter !== region
+          ? region
+          : current.filter,
+      selected: index,
+    }));
 
   return {
     quests,

@@ -97,11 +97,29 @@ export function selectionForFilter(
   return quests.map((q) => q.region).lastIndexOf(filter);
 }
 
-/** Legacy deep links into the World Map: `#education` opens Academy, `#experience` opens Missions. */
-export function filterForHash(hash: string): Region | null {
+/**
+ * Legacy deep links into the World Map. `#education` opens Academy. `#experience` covers both
+ * Missions and Guild work, so it shows everything with a mission selected.
+ */
+export function deepLink(
+  quests: readonly Quest[],
+  selected: number,
+  hash: string,
+): { filter: RegionFilter; selected: number } | null {
   const id = fragmentId(hash);
-  if (id === 'education') return 'academy';
-  if (id === 'experience') return 'missions';
+  if (id === 'education')
+    return {
+      filter: 'academy',
+      selected: selectionForFilter(quests, selected, 'academy'),
+    };
+  if (id === 'experience')
+    return {
+      filter: 'all',
+      selected:
+        quests[selected]?.region === 'academy'
+          ? defaultQuestIndex(quests)
+          : selected,
+    };
   return null;
 }
 
