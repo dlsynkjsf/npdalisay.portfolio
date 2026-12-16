@@ -1,4 +1,3 @@
-@import './reveal.css';
 
 :root {
   --pixel-notch-shadow:
@@ -49,47 +48,10 @@
   }
 }
 
-.pixel-dither {
-  background-image: conic-gradient(
-    var(--paper-deep) 25%,
-    transparent 0 50%,
-    var(--paper-deep) 0 75%,
-    transparent 0
-  );
-  background-size: calc(2 * var(--pixel)) calc(2 * var(--pixel));
-}
 
-.pixel-trail {
-  background-image: repeating-linear-gradient(
-    to bottom,
-    var(--oxide) 0 var(--pixel),
-    transparent var(--pixel) calc(3 * var(--pixel))
-  );
-  background-size: var(--pixel) 100%;
-  background-repeat: no-repeat;
-}
 
-.section-head {
-  margin-block-end: 1rem;
-}
 
-.section-head-game {
-  font-family: var(--font-title), sans-serif;
-  font-size: clamp(2.5rem, 6vw, 4.5rem);
-  line-height: 1;
-  color: var(--paper-raised);
-  -webkit-text-stroke: 4px var(--ink);
-  paint-order: stroke fill;
-  text-shadow: 4px 4px 0 var(--oxide-dark);
-}
 
-.section-head-plain {
-  display: block;
-  color: var(--ink-muted);
-  font: 600 0.85rem/1.5 var(--font-body), sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
 
 .click-sparks {
   display: block;

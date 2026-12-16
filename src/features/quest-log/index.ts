@@ -1,1 +1,1 @@
-export { QuestLog } from './views/QuestLog';
+export { WorldMapSection } from './views/WorldMapSection';

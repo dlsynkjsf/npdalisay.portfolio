@@ -1,1 +1,1 @@
-export { LevelSelect } from './views/LevelSelect';
+export { StageSelectSection } from './views/StageSelectSection';

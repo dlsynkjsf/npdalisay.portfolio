@@ -1,1 +1,1 @@
-export { ProfileSection } from './views/ProfileSection';
+export { AboutSection } from './views/AboutSection';

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { styleTitleMask, titleFontSize } from '../models/pixel-title';
 
-const lines = ['NIKOLAS', 'DALISAY'];
+const lines = ['NIKOLAS', 'JOSEF', 'DALISAY'];
 const measureFont = '10px "Jersey 10"';
 
 type TitleArtProps = {
@@ -52,7 +52,12 @@ export function TitleArt({
     const width10 = Math.max(
       ...lines.map((line) => glyphContext.measureText(line).width),
     );
-    const size = titleFontSize(screenWArt, screenHArt, portrait, width10);
+    const size = titleFontSize(
+      screenWArt,
+      (screenHArt * 2) / lines.length,
+      portrait,
+      width10,
+    );
     const titleFont = `${size}px "Jersey 10"`;
     glyphContext.font = titleFont;
     const metrics = lines.map((line) => glyphContext.measureText(line));
@@ -98,9 +103,12 @@ export function TitleArt({
   if (font === 'fallback') {
     return (
       <span className="title-fallback" aria-hidden="true">
-        {lines[0]}
-        <br />
-        {lines[1]}
+        {lines.map((line, i) => (
+          <span key={line}>
+            {i > 0 && <br />}
+            {line}
+          </span>
+        ))}
       </span>
     );
   }

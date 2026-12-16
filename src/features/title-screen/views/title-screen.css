@@ -23,11 +23,6 @@
   }
 }
 
-.title-hud {
-  position: absolute;
-  z-index: 5;
-}
-
 .title-screen-glass {
   position: absolute;
   z-index: 3;

@@ -2,24 +2,15 @@ import type { SectionId } from '@/src/shared/models/sections';
 
 export type ZoneId = 'street' | 'shop' | 'server' | 'campus' | 'map' | 'save';
 
-export const sectionZones: Record<'about' | 'skills' | 'party' | 'quests' | 'projects' | 'contact', ZoneId> = {
-  about: 'street',
-  skills: 'shop',
-  party: 'server',
-  quests: 'campus',
-  projects: 'map',
-  contact: 'save',
-};
-
 export const sectionTitles = {
-  about: { game: 'Player 1', plain: 'About me' },
-  skills: { game: 'Inventory', plain: 'Skills & tools' },
-  party: { game: 'Party', plain: 'The AI I work with' },
-  quests: { game: 'Quest Log', plain: 'Education & experience' },
-  education: { game: 'Training', plain: 'Education' },
+  about: { game: 'Select your player', plain: 'About me' },
+  skills: { game: 'Item shop', plain: 'Skills & tools' },
+  party: { game: 'Choose your party', plain: 'The AI I work with' },
+  quests: { game: 'World map', plain: 'Education & experience' },
+  education: { game: 'Academy', plain: 'Education' },
   experience: { game: 'Missions', plain: 'Experience' },
-  projects: { game: 'Level Select', plain: 'Projects' },
-  contact: { game: 'Save Point', plain: 'Get in touch' },
+  projects: { game: 'Stage select', plain: 'Projects' },
+  contact: { game: 'Save game', plain: 'Get in touch' },
 } satisfies Record<Exclude<SectionId, 'top'>, { game: string; plain: string }>;
 
 export type PartyId = 'claude' | 'openai' | 'copilot' | 'gemini' | 'paseo';
@@ -62,26 +53,21 @@ export const commandCenter: PartyMember = {
   line: 'The agent orchestrator I run my coding agents from: one console for Claude Code, Codex, and Copilot.',
 };
 
-export const partyTerminologyNote =
-  'Claude Code, Codex, and Copilot CLI are agent harnesses. Paseo sits a level above them as an agent orchestrator.';
-
 export const heroCopy = {
-  fullName: 'Nikolas Josef P. Dalisay',
+  fullName: 'Nikolas Josef Dalisay',
   ledeBefore: "I'm a ",
   ledeStrong: 'full-stack developer',
   ledeAfter: ' and Computer Science student building secure, human-centered products from interface to infrastructure.',
   ribbonBoxed: 'Full-Stack',
   ribbonRest: 'Developer',
-  credit: '© Nikolas Dalisay 2026',
+  credit: '© Nikolas Josef Dalisay 2026',
   start: 'Press Start',
   resume: 'Resume',
-  playerGreeting: 'hello po...',
   motto: 'Define, align, streamline, refine.',
 };
 
 export const personal = {
-  name: 'Nikolas Josef P. Dalisay',
-  shortName: 'Nikolas Dalisay',
+  name: 'Nikolas Josef Dalisay',
   role: 'Full-Stack Developer',
   email: 'npdalisay@gmail.com',
   location: 'Bulacan, Philippines',
@@ -89,6 +75,15 @@ export const personal = {
   linkedin: 'https://www.linkedin.com/in/npdalisay/',
   github: 'https://github.com/dlsynkjsf',
   resume: '/assets/Dalisay, Nikolas Josef - Resume.pdf',
+};
+
+/** Select your player: the short lines behind each menu entry. */
+export const aboutMenu = {
+  profile: 'I build projects and play games.',
+  motto: 'Always take that step, then refine and fix it in the process.',
+  resume: 'A senior student putting myself out there.',
+  lookingFor: ['Full-stack', 'Freelance', 'Internship / OJT', 'Data science', 'QA'],
+  portrait: '/assets/profile/portrait-halftone.png',
 };
 
 export const aboutCopy = [
@@ -133,7 +128,7 @@ export const education = [
 
 export const experience = [
   {
-    period: 'Sept 2026 — Present',
+    period: 'Sept — Dec 2026',
     role: 'Full-Stack Developer Intern',
     organization: 'Alphaexplora IT Services',
     detail:

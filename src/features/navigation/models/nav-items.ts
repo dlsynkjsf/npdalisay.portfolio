@@ -2,23 +2,13 @@ import type { SectionId } from '@/src/shared/models/sections';
 
 export type NavItem = { id: SectionId; label: string };
 
-export const hudLinks: readonly NavItem[] = [
+export const navLinks: readonly NavItem[] = [
   { id: 'about', label: 'About' },
   { id: 'skills', label: 'Skills' },
   { id: 'party', label: 'AI' },
-  { id: 'experience', label: 'Experience' },
+  { id: 'quests', label: 'Quests' },
   { id: 'projects', label: 'Projects' },
 ];
-
-export const dockItems = [
-  { id: 'top', label: 'Home' },
-  { id: 'about', label: 'About' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'party', label: 'AI' },
-  { id: 'experience', label: 'Quests' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'contact', label: 'Contact' },
-] as const satisfies readonly NavItem[];
 
 export const trackedSectionIds = [
   'top',
@@ -32,13 +22,20 @@ export const trackedSectionIds = [
   'contact',
 ] as const satisfies readonly SectionId[];
 
-export function currentDockId(active: readonly string[]): SectionId {
-  for (let index = active.length - 1; index >= 0; index--) {
-    const id = active[index];
-    if (id === 'education' || id === 'quests') return 'experience';
+/** Education and Experience live inside Quests, so either one lights the Quests link. */
+export function isCurrentLink(
+  id: SectionId,
+  active: readonly string[],
+): boolean {
+  if (id === 'quests')
+    return active.some(
+      (a) => a === 'quests' || a === 'education' || a === 'experience',
+    );
+  return active.includes(id);
+}
 
-    const item = dockItems.find((item) => item.id === id);
-    if (item) return item.id;
-  }
-  return 'top';
+/** The content section the visitor is reading, for handing focus back to the page. */
+export function currentSectionId(active: readonly string[]): SectionId {
+  if (isCurrentLink('contact', active)) return 'contact';
+  return navLinks.find(({ id }) => isCurrentLink(id, active))?.id ?? 'about';
 }

@@ -1,7 +1,7 @@
-import { useMemo, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useMemo, useRef, type CSSProperties } from 'react';
 import { heroCopy } from '@/lib/portfolio-data';
 import { PixelLogoTile } from '@/src/shared/components/PixelLogoTile';
-import { SoundToggle } from '@/src/shared/components/SoundToggle';
+import { MusicToggle } from '@/src/shared/components/MusicToggle';
 import { useElementSize } from '@/src/shared/hooks/useElementSize';
 import type { AiMarkId } from '@/src/shared/models/ai-marks';
 import { clamp } from '@/src/shared/models/pixel';
@@ -14,14 +14,14 @@ import './title-screen.css';
 
 const marks: readonly AiMarkId[] = ['claude', 'openai', 'copilot', 'gemini'];
 
-export function TitleScreen({ nav }: { nav: ReactNode }) {
+export function TitleScreen() {
   const sectionRef = useRef<HTMLElement>(null);
   const { width, height } = useElementSize(sectionRef);
   const geometry = useMemo(
     () => computeCabinetGeometry(width, height),
     [width, height],
   );
-  const { P, S, F, rS, portrait, knobs } = geometry;
+  const { P, S, rS, portrait, knobs } = geometry;
   const { start, starting, wipeRef, resumeHref, knobHits, hitKnob } =
     useTitleScreenViewModel();
 
@@ -31,7 +31,6 @@ export function TitleScreen({ nav }: { nav: ReactNode }) {
   const tileSize = Math.round(
     clamp(screenW * (portrait ? 0.15 : 0.075), 44, 96) / P,
   );
-  const frameW = (F.x1 - F.x0) * P;
 
   return (
     <section
@@ -42,17 +41,6 @@ export function TitleScreen({ nav }: { nav: ReactNode }) {
       style={{ '--p': `${P}px`, '--b': `${P}px` } as CSSProperties}
     >
       <CabinetCanvas geometry={geometry} knobHits={knobHits} />
-      <div
-        className="title-hud"
-        data-compact={frameW < 760 || undefined}
-        style={{
-          left: F.x0 * P,
-          width: frameW,
-          top: Math.max(8, (F.y0 * P - 52) / 2),
-        }}
-      >
-        {nav}
-      </div>
       <div
         className="title-screen-glass"
         style={
@@ -107,7 +95,7 @@ export function TitleScreen({ nav }: { nav: ReactNode }) {
             <a className="arcade-button pixel-notch" href={resumeHref} download>
               {heroCopy.resume}
             </a>
-            <SoundToggle variant="menu" />
+            <MusicToggle tipAbove />
           </div>
         </nav>
         <div className="title-power" aria-hidden="true">

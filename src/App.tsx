@@ -1,57 +1,64 @@
-import { MotionConfig, motion, useScroll } from 'motion/react';
+import './shared/styles/arcade-ui.css';
+import { MotionConfig } from 'motion/react';
 import { ContactSection, SiteFooter } from '@/src/features/contact';
-import { InventorySection } from '@/src/features/inventory';
+import { ItemShopSection } from '@/src/features/inventory';
 import {
-  ControllerDock,
-  HeroHud,
-  PersistentHud,
-  SettingsChip,
+  ArcadeNav,
   trackedSectionIds,
   useHudVisibility,
 } from '@/src/features/navigation';
 import { PartySection } from '@/src/features/party';
-import { ProfileSection } from '@/src/features/profile';
-import { LevelSelect } from '@/src/features/projects';
-import { QuestLog } from '@/src/features/quest-log';
-import { RunnerStrip } from '@/src/features/runner';
+import { AboutSection } from '@/src/features/profile';
+import { StageSelectSection } from '@/src/features/projects';
+import { WorldMapSection } from '@/src/features/quest-log';
+import { WorldCanvas, useWorldViewModel } from '@/src/features/runner';
 import { TitleScreen } from '@/src/features/title-screen';
 import { ClickSparks } from '@/src/shared/components/ClickSparks';
 import { useActiveSections } from '@/src/shared/hooks/useActiveSections';
 import { SoundProvider } from '@/src/shared/viewModels/sound';
 
-export default function Home() {
-  const { heroNavRef, showHud } = useHudVisibility();
-  const { scrollYProgress } = useScroll();
-  const activeSections = useActiveSections(trackedSectionIds);
+function Arcade() {
+  const active = useActiveSections(trackedSectionIds);
+  const showBar = useHudVisibility(active);
+  const world = useWorldViewModel();
 
+  return (
+    <>
+      <ClickSparks />
+      <WorldCanvas
+        zone={world.zone}
+        gameMode={world.game}
+        onExit={world.exitGame}
+        loadBest={world.loadBest}
+        saveBest={world.saveBest}
+        cue={world.cue}
+      />
+      {showBar && !world.game && (
+        <ArcadeNav active={active} onStartGame={world.startGame} />
+      )}
+      <div className="page" inert={world.game || undefined}>
+        <div className="arcade-shell">
+          <TitleScreen />
+        </div>
+        <main className="screens">
+          <AboutSection />
+          <ItemShopSection />
+          <PartySection />
+          <WorldMapSection />
+          <StageSelectSection />
+          <ContactSection />
+        </main>
+        <SiteFooter />
+      </div>
+    </>
+  );
+}
+
+export default function Home() {
   return (
     <MotionConfig reducedMotion="user">
       <SoundProvider>
-        <ClickSparks />
-        <motion.div
-          className="hud-progress"
-          aria-hidden="true"
-          style={{ scaleX: scrollYProgress }}
-        />
-        {showHud && (
-          <>
-            <ControllerDock active={activeSections} />
-            <SettingsChip />
-          </>
-        )}
-        <PersistentHud visible={showHud} active={activeSections} />
-
-        <main className="arcade-shell">
-          <TitleScreen nav={<HeroHud elementRef={heroNavRef} />} />
-          <ProfileSection />
-          <InventorySection />
-          <PartySection />
-          <QuestLog />
-          <LevelSelect />
-          <ContactSection />
-          <RunnerStrip activeSections={activeSections} />
-        </main>
-        <SiteFooter />
+        <Arcade />
       </SoundProvider>
     </MotionConfig>
   );

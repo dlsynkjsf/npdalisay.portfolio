@@ -1,30 +1,26 @@
 import { expect, test } from 'vitest';
-import { currentDockId, dockItems, hudLinks } from './nav-items';
+import { currentSectionId, isCurrentLink, navLinks } from './nav-items';
 
-test('hud link order', () => {
-  expect(hudLinks).toEqual([
-    { id: 'about', label: 'About' },
-    { id: 'skills', label: 'Skills' },
-    { id: 'party', label: 'AI' },
-    { id: 'experience', label: 'Experience' },
-    { id: 'projects', label: 'Projects' },
+test('bar link order', () => {
+  expect(navLinks.map(({ id, label }) => `${id}:${label}`)).toEqual([
+    'about:About',
+    'skills:Skills',
+    'party:AI',
+    'quests:Quests',
+    'projects:Projects',
   ]);
 });
 
-test('dock has seven targets including AI', () => {
-  expect(dockItems).toEqual([
-    { id: 'top', label: 'Home' },
-    { id: 'about', label: 'About' },
-    { id: 'skills', label: 'Skills' },
-    { id: 'party', label: 'AI' },
-    { id: 'experience', label: 'Quests' },
-    { id: 'projects', label: 'Projects' },
-    { id: 'contact', label: 'Contact' },
-  ]);
+test('education and experience light the Quests link', () => {
+  expect(isCurrentLink('quests', ['education'])).toBe(true);
+  expect(isCurrentLink('quests', ['experience', 'projects'])).toBe(true);
+  expect(isCurrentLink('quests', ['projects'])).toBe(false);
+  expect(isCurrentLink('about', ['about'])).toBe(true);
 });
 
-test('currentDockId mapping', () => {
-  expect(currentDockId([])).toBe('top');
-  expect(currentDockId(['experience', 'projects'])).toBe('projects');
-  expect(currentDockId(['quests', 'education'])).toBe('experience');
+test('current section falls back to About', () => {
+  expect(currentSectionId([])).toBe('about');
+  expect(currentSectionId(['top'])).toBe('about');
+  expect(currentSectionId(['quests', 'education'])).toBe('quests');
+  expect(currentSectionId(['contact'])).toBe('contact');
 });

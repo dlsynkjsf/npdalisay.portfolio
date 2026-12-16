@@ -1,3 +1,4 @@
-import './views/runner.css';
+import './views/world.css';
 
-export { RunnerStrip } from './views/RunnerStrip';
+export { useWorldViewModel } from './viewModels/useWorldViewModel';
+export { WorldCanvas } from './views/WorldCanvas';

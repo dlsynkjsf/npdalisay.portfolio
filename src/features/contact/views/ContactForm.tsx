@@ -1,37 +1,97 @@
-import { Check, LoaderCircle, Send } from 'lucide-react';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { useContactFormViewModel } from '../viewModels/useContactFormViewModel';
 
+type FieldProps = {
+  id: string;
+  name: string;
+  label: string;
+  type?: 'text' | 'email';
+  autoComplete?: string;
+  minLength?: number;
+  maxLength: number;
+  textarea?: boolean;
+};
+
+/** Labelled input with a blinking pixel caret while it is empty (`placeholder=" "` drives :placeholder-shown). */
+function Field({
+  id,
+  name,
+  label,
+  type = 'text',
+  autoComplete = 'off',
+  minLength,
+  maxLength,
+  textarea,
+}: FieldProps) {
+  const shared = {
+    id,
+    name,
+    minLength,
+    maxLength,
+    required: true,
+    placeholder: ' ',
+  };
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <div className="input-wrap">
+        {textarea ? (
+          <textarea {...shared} rows={3} />
+        ) : (
+          <input {...shared} type={type} autoComplete={autoComplete} />
+        )}
+        <span className="caret" aria-hidden="true" />
+      </div>
+    </div>
+  );
+}
+
 export function ContactForm() {
-  const { status, feedback, siteKey, turnstileReady, turnstileContainerRef, submit } =
-    useContactFormViewModel();
+  const {
+    status,
+    feedback,
+    siteKey,
+    turnstileReady,
+    turnstileContainerRef,
+    submit,
+  } = useContactFormViewModel();
   const sending = status === 'sending';
   const sent = status === 'success';
-  const SubmitIcon = sending ? LoaderCircle : sent ? Check : Send;
 
   return (
-    <form className="save-form" onSubmit={submit}>
-      <div className="save-field-row">
-        <label htmlFor="contact-name">
-          <span>Name</span>
-          <Input id="contact-name" name="name" autoComplete="name" minLength={2} maxLength={80} required />
-        </label>
-        <label htmlFor="contact-email">
-          <span>Email</span>
-          <Input id="contact-email" name="email" type="email" autoComplete="email" maxLength={254} required />
-        </label>
+    <form className="msg-form" onSubmit={submit}>
+      <div className="two-up">
+        <Field
+          id="contact-name"
+          name="name"
+          label="Name"
+          autoComplete="name"
+          minLength={2}
+          maxLength={80}
+        />
+        <Field
+          id="contact-email"
+          name="email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          maxLength={254}
+        />
       </div>
-
-      <label htmlFor="contact-subject">
-        <span>Subject</span>
-        <Input id="contact-subject" name="subject" minLength={3} maxLength={120} required />
-      </label>
-
-      <label htmlFor="contact-message">
-        <span>Message</span>
-        <Textarea id="contact-message" name="message" minLength={20} maxLength={3000} rows={7} required />
-      </label>
+      <Field
+        id="contact-subject"
+        name="subject"
+        label="Subject"
+        minLength={3}
+        maxLength={120}
+      />
+      <Field
+        id="contact-message"
+        name="message"
+        label="Message"
+        minLength={20}
+        maxLength={3000}
+        textarea
+      />
 
       <label className="honeypot" aria-hidden="true">
         Company website
@@ -43,24 +103,25 @@ export function ContactForm() {
           <div ref={turnstileContainerRef} className="save-turnstile-widget" />
         </div>
       ) : (
-        <p className="save-config-note">
+        <p className="form-note">
           Add the Turnstile site key in Vercel before enabling this form.
         </p>
       )}
 
-      <div className="save-submit-row">
-        <p className="save-feedback" data-status={status} aria-live="polite">
-          {feedback}
-        </p>
-        <button
-          className="arcade-button save-submit"
-          type="submit"
-          disabled={sending || !siteKey || !turnstileReady}
-        >
-          <SubmitIcon aria-hidden="true" />
-          {sending ? 'Sending' : sent ? 'Sent' : 'Send message'}
-        </button>
-      </div>
+      <button
+        type="submit"
+        className="btn primary big"
+        disabled={sending || !siteKey || !turnstileReady}
+      >
+        {sending ? '▶ SAVING…' : sent ? '✓ SAVED' : '▶ SAVE & SEND'}
+      </button>
+      <p
+        className="form-note save-feedback"
+        data-status={status}
+        aria-live="polite"
+      >
+        {feedback}
+      </p>
     </form>
   );
 }

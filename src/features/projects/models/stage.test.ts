@@ -8,27 +8,48 @@ test('stage labels', () => {
 });
 
 test('public when a repository exists', () => {
-  expect(projectAccess({ repositoryUrl: 'https://example.com/repo', status: 'Private' })).toEqual({
+  expect(
+    projectAccess({
+      repositoryUrl: 'https://example.com/repo',
+      status: 'Private',
+    }),
+  ).toEqual({
     kind: 'public',
     label: 'Public',
   });
 });
 
 test('nda', () => {
-  expect(projectAccess({ status: 'NDA' })).toEqual({ kind: 'nda', label: 'NDA' });
+  expect(projectAccess({ status: 'NDA' })).toEqual({
+    kind: 'nda',
+    label: 'NDA',
+  });
 });
 
 test('private otherwise', () => {
-  expect(projectAccess({ status: 'Private' })).toEqual({ kind: 'private', label: 'Private' });
+  expect(projectAccess({ status: 'Private' })).toEqual({
+    kind: 'private',
+    label: 'Private',
+  });
 });
 
 test('matches the data', () => {
-  expect(Object.fromEntries(projects.map((project) => [project.title, projectAccess(project).kind])))
-    .toEqual({
-      SeePAT: 'public',
-      MaridOne: 'nda',
-      ShopZada: 'public',
-      TermGuessr: 'public',
-      BoneAppetite: 'public',
-    });
+  expect(
+    Object.fromEntries(
+      projects.map((project) => [project.title, projectAccess(project).kind]),
+    ),
+  ).toEqual({
+    SeePAT: 'public',
+    MaridOne: 'nda',
+    ShopZada: 'public',
+    TermGuessr: 'public',
+    BoneAppetite: 'public',
+  });
+});
+
+import { featureStage } from './stage';
+
+test('featuring a stage swaps it with the center', () => {
+  expect(featureStage([0, 1, 2, 3, 4], 3)).toEqual([3, 1, 2, 0, 4]);
+  expect(featureStage([3, 1, 2, 0, 4], 3)).toEqual([3, 1, 2, 0, 4]);
 });
