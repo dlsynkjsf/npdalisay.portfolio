@@ -31,7 +31,6 @@
 .slab.hi .slab-in canvas { filter: invert(1) sepia(.2); }
 .slab:hover .slab-in, .slab:focus-visible .slab-in, .slab[aria-pressed='true'] .slab-in { translate: 0 -6px; box-shadow: var(--notch), 8px 14px 0 0 var(--oxide-dark); background: var(--paper-raised); }
 .slab.hi:hover .slab-in, .slab.hi:focus-visible .slab-in { background: var(--oxide); }
-.slab[aria-pressed='true'] .slab-in { background: var(--blue-grey); }
 /* Wider offset on purpose: the focused slab lifts 6px and casts a shadow the ring must clear. */
 .slab:focus-visible { outline: 3px solid var(--paper-raised); outline-offset: 6px; }
 @media (min-width: 901px) {
@@ -43,19 +42,28 @@
   .slab.r3 { right: 3%; top: 68%; --rot: -10deg; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .slab { animation: slab-in 460ms steps(6) backwards; }
-  .slab:nth-child(1) { animation-delay: 80ms; }
-  .slab:nth-child(2) { animation-delay: 150ms; }
-  .slab:nth-child(3) { animation-delay: 220ms; }
-  .slab:nth-child(4) { animation-delay: 290ms; }
-  .slab:nth-child(5) { animation-delay: 360ms; }
-  .slab:nth-child(6) { animation-delay: 430ms; }
-  .slab.hi .slab-in { animation: jitter 1.1s steps(1) infinite; }
+  [data-boot='pending'] .slab { opacity: 0; }
+}
+:where(html[data-motion='full']) {
+  /* The slabs slide in once the About screen boots (useScreenBoot), after the stage switches on. */
+  .slab:nth-child(1) { --slab-i: 0; }
+  .slab:nth-child(2) { --slab-i: 1; }
+  .slab:nth-child(3) { --slab-i: 2; }
+  .slab:nth-child(4) { --slab-i: 3; }
+  .slab:nth-child(5) { --slab-i: 4; }
+  .slab:nth-child(6) { --slab-i: 5; }
+  [data-boot='on'] .slab { animation: slab-in 420ms steps(6) calc(260ms + var(--slab-i) * 60ms) backwards; }
+  /* Float only the face, keeping the button's hit area and focus ring stationary. */
+  .slab-in { animation: slab-float 3.6s steps(4) calc((var(--slab-i) - 6) * 600ms) infinite; }
+  .slab:is(:hover, :focus-visible, :active) .slab-in { animation-play-state: paused; }
+  /* Pinning flashes the slab twice; pressing sinks it back toward its shadow. */
+  .slab[aria-pressed='true'] .slab-in { animation: sel-flash 300ms steps(1); }
+  .slab:active .slab-in { translate: 0 -2px; box-shadow: var(--notch), 8px 10px 0 0 var(--oxide-dark); }
 }
 .slab.r1, .slab.r2, .slab.r3 { --from: 140%; }
-.desc { position: absolute; z-index: 8; left: 50%; bottom: 128px; width: min(640px, 48%); translate: -50% 24px; opacity: 0; pointer-events: none; }
+.desc { position: absolute; z-index: 8; left: 50%; bottom: 156px; width: min(640px, 48%); translate: -50% 24px; opacity: 0; pointer-events: none; }
 .desc.open { opacity: 1; translate: -50% 0; pointer-events: auto; }
-@media (prefers-reduced-motion: no-preference) {
+:where(html[data-motion='full']) {
   .desc { transition: translate 180ms steps(4), opacity 180ms steps(4); }
 }
 .desc-in { position: relative; isolation: isolate; padding: var(--s4) var(--s6); display: flex; flex-direction: column; gap: var(--s3); align-items: flex-start; }
@@ -63,8 +71,18 @@
 .desc-in p { margin: 0; font: 400 17px/1.6 var(--font-body); }
 .desc-in .motto { font: 400 32px/1.1 var(--font-title); color: var(--oxide); }
 .desc-tag { font: 600 14px/1 var(--font-menu); letter-spacing: .1em; background: var(--oxide); color: var(--paper-raised); padding: 6px 10px; }
-.desc-ctl { display: flex; align-items: center; gap: var(--s3); }
-.desc-ctl .chip { background: var(--ink); color: var(--paper-raised); min-height: 44px; padding-inline: var(--s4); }
+.desc-in > .actions .chip { background: var(--ink); color: var(--paper-raised); min-height: 44px; padding-inline: var(--s4); margin-inline: var(--s1); }
+/* Panel header: entry tag left, pin toggle top-right. */
+.desc-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); width: 100%; }
+.pin-toggle { display: grid; place-items: center; width: 44px; height: 44px; flex: none; padding: 0; border: 0; background: none; cursor: pointer; margin: -8px -12px -8px 0; }
+.pin-toggle canvas { display: block; rotate: 35deg; }
+.pin-toggle:hover canvas { rotate: 15deg; translate: 0 -2px; }
+.pin-toggle[aria-pressed='true'] canvas { rotate: 0deg; translate: 0 2px; }
+:where(html[data-motion='full']) {
+  .pin-toggle canvas { transition: rotate 120ms steps(3), translate 120ms steps(2); }
+}
+.desc-in .stat-rows > div { grid-template-columns: 6.5rem minmax(0, 1fr); min-height: 40px; }
+.desc-in .stat-rows dd .pills { padding-block: 4px; }
 @media (max-width: 900px) {
   .about-wrap { height: auto; }
   .mm-stage { position: relative; inset: auto; height: 50svh; min-height: 340px; }
@@ -91,22 +109,18 @@
 @media (max-width: 980px) {
   .about-screen .screen-inner { padding-top: 0; }
 }
-.slab:focus-visible { outline-color: var(--paper-raised); }
-/* I5 · About at mid widths: clip decorative ghost type, give the story panel room */
+/* Leave the dialogue room between the two columns. */
 .about-wrap { overflow-x: clip; }
 @media (min-width: 901px) and (max-width: 1180px) {
   .slab { width: 21%; min-width: 196px; height: 76px; }
   .slab-in b { font-size: 22px; }
   .slab .ghost { font-size: 54px; top: -28px; }
-  .desc { width: min(520px, 42%); bottom: 112px; }
+  .desc { width: min(520px, 42%); bottom: 150px; }
 }
-/* I7 · contrast */
 .slab[aria-pressed='true'] .slab-in { background: var(--blue-grey); color: var(--ink); }
 .slab.hi[aria-pressed='true'] .slab-in canvas { filter: none; }
-/* ---------- QA round 2 fixes ---------- */
-/* I7 · a pinned slab keeps ink-on-blue-grey on hover/focus too (never ink on oxide) */
 .slab[aria-pressed='true']:hover .slab-in, .slab[aria-pressed='true']:focus-visible .slab-in, .slab.hi[aria-pressed='true']:hover .slab-in, .slab.hi[aria-pressed='true']:focus-visible .slab-in { background: var(--blue-grey); color: var(--ink); }
-/* ---------- round 8 · About focus: the open entry, portrait and name plate lead; the rest steps back ---------- */
+/* Dim inactive entries while a panel is open. */
 .about-wrap.focus .side-panel { filter: blur(3px) brightness(.6); }
 .about-wrap.focus .sunburst { filter: grayscale(.85) brightness(.82); }
 .about-wrap.focus .edge, .about-wrap.focus .title-slab { filter: grayscale(1); opacity: .6; }
@@ -116,6 +130,6 @@
 .about-wrap.focus .slab[aria-expanded='false'] .ghost { opacity: .25; }
 .about-wrap.focus .slab[aria-expanded='false']:hover .slab-in, .about-wrap.focus .slab[aria-expanded='false']:focus-visible .slab-in { filter: none; opacity: 1; }
 .about-wrap.focus .slab[aria-expanded='true'] .slab-in { box-shadow: var(--notch), 10px 16px 0 0 var(--oxide-dark); }
-@media (prefers-reduced-motion: no-preference) {
+:where(html[data-motion='full']) {
   .side-panel, .sunburst, .edge, .about-wrap .title-slab, .figure, .slab-in, .slab .ghost { transition: filter 200ms steps(4), opacity 200ms steps(4); }
 }

@@ -8,6 +8,7 @@ import {
   defaultQuestIndex,
   deepLink,
   isCurrentQuest,
+  logOrder,
   selectionForFilter,
 } from './quest';
 
@@ -83,4 +84,33 @@ test('legacy deep links: education opens Academy, experience shows missions and 
   expect(deepLink(quests, start, '#bad%')).toBeNull();
   expect(deepLink(quests, start, '#quests')).toBeNull();
   expect(deepLink(quests, start, '')).toBeNull();
+});
+
+test('academy quests use short log labels and keep honors as separate highlights', () => {
+  const academy = buildQuests().filter(({ region }) => region === 'academy');
+  expect(academy.map(({ short }) => short)).toEqual([
+    'STEM Track',
+    'BS Computer Science',
+  ]);
+  expect(academy[1].highlights).toContain('DOST Merit Scholar');
+  for (const quest of buildQuests())
+    expect(
+      `${quest.org} ${quest.detail} ${quest.highlights.join(' ')}`,
+    ).not.toMatch(/[·•]/);
+});
+
+test('the log lists each region newest first', () => {
+  const quests = buildQuests();
+  for (const { id } of REGIONS) {
+    const order = logOrder(quests, id);
+    expect(order.map((i) => quests[i].region)).toEqual(order.map(() => id));
+    const numbers = order.map((i) => quests[i].n);
+    expect(numbers).toEqual([...numbers].sort((a, b) => b - a));
+  }
+  expect(quests[logOrder(quests, 'missions')[0]].title).toBe(
+    'Full-Stack Developer Intern',
+  );
+  expect(quests[logOrder(quests, 'academy')[0]].short).toBe(
+    'BS Computer Science',
+  );
 });

@@ -129,7 +129,7 @@ export function ItemShopSection() {
             </div>
           </ArcadeWindow>
           <div className="shop-side">
-            <div className="shopkeeper" aria-hidden="true">
+            <div className="shopkeeper" aria-hidden="true" data-boot-item>
               <span className="bubble">Take a look!</span>
               <PixelSprite rows={shopkeeperRows} palette={NIKO_PAL} scale={4} />
               <div className="counter" />

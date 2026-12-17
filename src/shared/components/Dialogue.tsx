@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useReducedMotion } from '../hooks/useMediaQuery';
+import { useReducedMotion } from '../viewModels/motion';
 
 /** Types the line out one character per frame; remounted per line so it always starts from zero. */
 function TypedLine({ text }: { text: string }) {

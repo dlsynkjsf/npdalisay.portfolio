@@ -1,3 +1,5 @@
+import type { SubmitEventHandler } from 'react';
+import { useTurnstileWidget } from './useTurnstileWidget';
 import { useContactFormViewModel } from '../viewModels/useContactFormViewModel';
 
 type FieldProps = {
@@ -46,19 +48,26 @@ function Field({
 }
 
 export function ContactForm() {
-  const {
-    status,
-    feedback,
+  const { status, feedback, siteKey, onUnavailable, submit } =
+    useContactFormViewModel();
+  const { containerRef, ready, token, reset } = useTurnstileWidget(
     siteKey,
-    turnstileReady,
-    turnstileContainerRef,
-    submit,
-  } = useContactFormViewModel();
+    onUnavailable,
+  );
   const sending = status === 'sending';
   const sent = status === 'success';
 
+  const handleSubmit: SubmitEventHandler<HTMLFormElement> = async (event) => {
+    event.preventDefault();
+    if (!ready || sending) return;
+    const form = event.currentTarget;
+    const result = await submit(new FormData(form), token);
+    if (result === 'sent') form.reset();
+    if (result) reset();
+  };
+
   return (
-    <form className="msg-form" onSubmit={submit}>
+    <form className="msg-form" onSubmit={handleSubmit}>
       <div className="two-up">
         <Field
           id="contact-name"
@@ -100,7 +109,7 @@ export function ContactForm() {
 
       {siteKey ? (
         <div className="save-turnstile-wrap">
-          <div ref={turnstileContainerRef} className="save-turnstile-widget" />
+          <div ref={containerRef} className="save-turnstile-widget" />
         </div>
       ) : (
         <p className="form-note">
@@ -111,7 +120,7 @@ export function ContactForm() {
       <button
         type="submit"
         className="btn primary big"
-        disabled={sending || !siteKey || !turnstileReady}
+        disabled={sending || !siteKey || !ready}
       >
         {sending ? '▶ SAVING…' : sent ? '✓ SAVED' : '▶ SAVE & SEND'}
       </button>

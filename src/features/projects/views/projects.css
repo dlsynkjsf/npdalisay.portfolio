@@ -14,7 +14,7 @@
 .stage-no { position: absolute; left: 8px; top: 8px; z-index: 2; font: 600 15px/1 var(--font-menu); letter-spacing: .1em; background: var(--oxide); color: var(--paper-raised); padding: var(--s2) var(--s3); box-shadow: var(--notch-s); margin: 2px; }
 .stage-cursor { position: absolute; right: 10px; top: 8px; z-index: 2; font: 600 24px/1 var(--font-menu); color: var(--paper-raised); text-shadow: 2px 0 var(--ink), -2px 0 var(--ink), 0 2px var(--ink), 0 -2px var(--ink); visibility: hidden; rotate: 180deg; }
 .stage:hover .stage-cursor, .stage:focus-visible .stage-cursor, .stage.sel .stage-cursor { visibility: visible; }
-@media (prefers-reduced-motion: no-preference) {
+:where(html[data-motion='full']) {
   .stage:hover .stage-cursor, .stage:focus-visible .stage-cursor, .stage.sel .stage-cursor { animation: blink 800ms steps(1) infinite; }
 }
 .stage.sel { background: var(--oxide-soft); }
@@ -82,7 +82,7 @@
 .stage:not(.f) { cursor: pointer; }
 .stage::before { content: ''; position: absolute; inset: -12px; border: 4px solid var(--oxide); pointer-events: none; opacity: 0; }
 .stage.sel::before, .stage:not(.f):hover::before, .stage:not(.f):focus-visible::before { opacity: 1; }
-@media (prefers-reduced-motion: no-preference) {
+:where(html[data-motion='full']) {
   .stage.sel::before, .stage:not(.f):focus-visible::before { animation: blink 800ms steps(1) infinite; }
 }
 .stage.sel { background: var(--oxide-soft); }
@@ -95,7 +95,7 @@
 .stage-arrow.prev { left: 14px; }
 .stage-arrow.next { right: 14px; }
 .stage .view { align-self: flex-start; margin: var(--s1) var(--b) var(--s2); }
-@media (prefers-reduced-motion: no-preference) {
+:where(html[data-motion='full']) {
   .stage.pop { animation: stage-pop 320ms steps(5); }
 }
 @media (max-width: 980px) {
@@ -120,3 +120,7 @@
 .brief-dialog .win-bar { position: sticky; top: 0; z-index: 2; }
 .brief-dialog .win-close { min-width: 44px; min-height: 44px; }
 .stage-sub { color: var(--ink); }
+/* Actions sit bottom-right: the featured stage's briefing button, and the briefing's links under the stack. */
+.stage .view { align-self: flex-end; margin: auto var(--b) var(--s2) auto; }
+.brief-foot { align-items: flex-end; }
+.brief-links { margin-left: auto; justify-content: flex-end; }

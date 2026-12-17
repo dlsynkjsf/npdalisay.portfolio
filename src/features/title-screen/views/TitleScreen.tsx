@@ -1,6 +1,7 @@
 import { useMemo, useRef, type CSSProperties } from 'react';
 import { heroCopy } from '@/lib/portfolio-data';
 import { PixelLogoTile } from '@/src/shared/components/PixelLogoTile';
+import { MotionToggle } from '@/src/shared/components/MotionToggle';
 import { MusicToggle } from '@/src/shared/components/MusicToggle';
 import { useElementSize } from '@/src/shared/hooks/useElementSize';
 import type { AiMarkId } from '@/src/shared/models/ai-marks';
@@ -8,13 +9,18 @@ import { clamp } from '@/src/shared/models/pixel';
 import { computeCabinetGeometry } from '../models/cabinet-geometry';
 import { useTitleScreenViewModel } from '../viewModels/useTitleScreenViewModel';
 import { CabinetCanvas } from './CabinetCanvas';
-import { ScreenWipe } from './ScreenWipe';
 import { TitleArt } from './TitleArt';
 import './title-screen.css';
 
 const marks: readonly AiMarkId[] = ['claude', 'openai', 'copilot', 'gemini'];
 
-export function TitleScreen() {
+export function TitleScreen({
+  start,
+  starting,
+}: {
+  start: () => void;
+  starting: boolean;
+}) {
   const sectionRef = useRef<HTMLElement>(null);
   const { width, height } = useElementSize(sectionRef);
   const geometry = useMemo(
@@ -22,8 +28,7 @@ export function TitleScreen() {
     [width, height],
   );
   const { P, S, rS, portrait, knobs } = geometry;
-  const { start, starting, wipeRef, resumeHref, knobHits, hitKnob } =
-    useTitleScreenViewModel();
+  const { intro, knobHits, hitKnob } = useTitleScreenViewModel();
 
   const screenWArt = S.x1 - S.x0;
   const screenHArt = S.y1 - S.y0;
@@ -37,6 +42,7 @@ export function TitleScreen() {
       id="top"
       ref={sectionRef}
       className="title-screen"
+      data-intro={intro || undefined}
       aria-labelledby="title-heading"
       style={{ '--p': `${P}px`, '--b': `${P}px` } as CSSProperties}
     >
@@ -55,7 +61,6 @@ export function TitleScreen() {
           } as CSSProperties
         }
       >
-        <p className="title-credit">{heroCopy.credit}</p>
         <div className="title-stack">
           <div className="title-tiles" aria-hidden="true">
             {marks.map((mark) => (
@@ -65,7 +70,7 @@ export function TitleScreen() {
             ))}
           </div>
           <div className="title-plate pixel-panel">
-            <h1 className="title-heading" id="title-heading">
+            <h1 className="title-heading" id="title-heading" tabIndex={-1}>
               <span className="sr-only">{heroCopy.fullName}</span>
               <TitleArt
                 screenWArt={screenWArt}
@@ -92,10 +97,8 @@ export function TitleScreen() {
             {heroCopy.start}
           </button>
           <div className="title-menu-row">
-            <a className="arcade-button pixel-notch" href={resumeHref} download>
-              {heroCopy.resume}
-            </a>
             <MusicToggle tipAbove />
+            <MotionToggle tipAbove />
           </div>
         </nav>
         <div className="title-power" aria-hidden="true">
@@ -120,7 +123,6 @@ export function TitleScreen() {
           />
         );
       })}
-      <ScreenWipe ref={wipeRef} />
     </section>
   );
 }

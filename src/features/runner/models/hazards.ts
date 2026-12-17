@@ -31,8 +31,24 @@ const P = {
   L: PAL.raised,
 };
 
-/** Bigger, louder hazards: 12-16 art px tall, thick ink outline, red and cream. */
+/** Ground hazards and a low-flying drone, in red and cream with an ink outline. */
 export const HAZARDS: Record<string, Hazard> = {
+  drone: {
+    rows: [
+      'OOOOOOOOO...OOOOOOOOO',
+      'WWWWOWWWW...WWWWOWWWW',
+      '....O...........O....',
+      '...OO..OOOOOOO..OO...',
+      '...OOOOXXXXXXXOOOO...',
+      '....OXXXWWWWWXXXO....',
+      '.....OXXXWWWXXXO.....',
+      '......OXXXWXXXO......',
+      '.......OOOOOOO.......',
+      '......OO.....OO......',
+    ],
+    pal: P,
+    blink: { glyph: 'W', a: PAL.raised, b: PAL.oxs },
+  },
   bug: {
     rows: [
       '..O..........O..',
@@ -140,9 +156,6 @@ export const HAZARD_KINDS: Record<string, readonly string[]> = {
   map: ['lock', 'bug', 'lock'],
   save: [],
 };
-/** Used while the game is running, even at the save point. */
-export const GAME_KINDS: readonly string[] = ['bug', 'error', 'cone'];
-
 export const CHEVRON: Hazard = {
   rows: [
     'OOO.....OOO',
@@ -166,55 +179,59 @@ export function blinkPals(
   ];
 }
 
-/** Niko's screen x as a fraction of the world width. */
-export const NIKO_FRAC = 0.18;
+/** Anchor Niko at 18% of the viewport in both physics and rendering. */
+export const playerX = (width: number) => Math.round(width * 0.18);
 /** Decoration auto-jump arc length in world px. */
 const JUMP_SPAN = 64;
 
-export type Hz = { x: number; kind: string; w: number; h: number };
+export type PlacedHazard = {
+  x: number;
+  kind: string;
+  w: number;
+  h: number;
+  bottom: number;
+};
 
+export const createHazard = (x: number, kind: string): PlacedHazard => ({
+  x,
+  kind,
+  bottom: kind === 'drone' ? 20 : heightAt(x + 3),
+  w: HAZARDS[kind].rows[0].length,
+  h: HAZARDS[kind].rows.length,
+});
+
+/** Decoration hazards for the idle scene: at most one per chunk, never in neighbouring chunks. */
 export function hazardsIn(
   from: number,
   to: number,
   kindAt: (x: number) => readonly string[],
-  game: boolean,
-): Hz[] {
-  const out: Hz[] = [];
-  const size = game ? 120 : CHUNK;
-  for (let c = Math.floor(from / size) - 1; c * size < to; c++) {
-    let x: number;
-    if (game) {
-      if (c < 2 || hash(c * 13 + 5) > 0.9) continue;
-      x = c * size + Math.round(hash(c * 17) * 40);
-    } else {
-      const raw = (k: number) => k * CHUNK > 80 && hash(k * 13 + 5) < 0.5;
-      if (!raw(c) || raw(c - 1)) continue;
-      x = c * size + 6 + Math.round(hash(c * 17) * 18);
-    }
+): PlacedHazard[] {
+  const out: PlacedHazard[] = [];
+  const raw = (k: number) => k * CHUNK > 80 && hash(k * 13 + 5) < 0.5;
+  for (let c = Math.floor(from / CHUNK) - 1; c * CHUNK < to; c++) {
+    if (!raw(c) || raw(c - 1)) continue;
+    const x = c * CHUNK + 6 + Math.round(hash(c * 17) * 18);
     const kinds = kindAt(x);
     if (!kinds.length) continue;
-    const kind = kinds[Math.floor(hash(c * 19) * kinds.length)];
-    out.push({
-      x,
-      kind,
-      w: HAZARDS[kind].rows[0].length,
-      h: HAZARDS[kind].rows.length,
-    });
+    out.push(createHazard(x, kinds[Math.floor(hash(c * 19) * kinds.length)]));
   }
   return out;
 }
 
-export function decorLift(hz: Hz[], nikoWorldX: number): number {
+export function decorLift(
+  hazards: readonly PlacedHazard[],
+  nikoWorldX: number,
+): number {
   const half = JUMP_SPAN / 2;
   const ground = heightAt(nikoWorldX + 9);
   let lift = 0;
-  for (const o of hz) {
+  for (const o of hazards) {
     const dx = o.x + o.w / 2 - (nikoWorldX + NIKO_W / 2);
     if (Math.abs(dx) >= half) continue;
     const arc = Math.round(
       (o.h + 8) * Math.sin((Math.PI * (half - dx)) / JUMP_SPAN),
     );
-    lift = Math.max(lift, arc + Math.max(0, heightAt(o.x + 3) - ground));
+    lift = Math.max(lift, arc + Math.max(0, o.bottom - ground));
   }
   return lift;
 }

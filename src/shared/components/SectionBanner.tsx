@@ -10,7 +10,7 @@ export function SectionBanner({
 }) {
   return (
     <header className="banner">
-      <div className="title-slab flow">
+      <div className="title-slab flow" data-boot-item>
         <h2 id={id} className="banner-title" tabIndex={-1}>
           {game.toUpperCase()}
           <span className="sr-only"> — {plain}</span>

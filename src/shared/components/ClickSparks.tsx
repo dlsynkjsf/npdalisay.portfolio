@@ -1,4 +1,4 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react'
+import { useEffect, useRef } from 'react'
 import {
   addBurst,
   createBurst,
@@ -8,22 +8,11 @@ import {
   type Flash,
   type Particle,
 } from '../models/sparks'
+import { useReducedMotion } from '../viewModels/motion'
 import { useSound } from '../viewModels/sound'
 
-const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
-
-function subscribeToReducedMotion(onChange: () => void) {
-  const media = window.matchMedia(REDUCED_MOTION_QUERY)
-  media.addEventListener('change', onChange)
-  return () => media.removeEventListener('change', onChange)
-}
-
-function getReducedMotion() {
-  return window.matchMedia(REDUCED_MOTION_QUERY).matches
-}
-
 export function ClickSparks() {
-  const reduceMotion = useSyncExternalStore(subscribeToReducedMotion, getReducedMotion, () => true)
+  const reduceMotion = useReducedMotion()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const { play } = useSound()
 

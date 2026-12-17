@@ -10,9 +10,15 @@ export type Quest = {
   /** 1-based position inside its region, oldest first. */
   n: number;
   period: string;
+  /** Role or program, in full. */
   title: string;
+  /** Quest-log label; the full title when the data has no short form. */
+  short: string;
   org: string;
+  /** What the role involved; empty for school entries. */
   detail: string;
+  /** Honors and standing, shown as chips; empty for work entries. */
+  highlights: readonly string[];
   current: boolean;
 };
 
@@ -21,10 +27,34 @@ export const REGIONS: readonly {
   name: string;
   tab: string;
   kind: string;
+  /** Field labels on the quest card. */
+  titleLabel: string;
+  orgLabel: string;
 }[] = [
-  { id: 'missions', name: 'MISSIONS', tab: 'MISSIONS', kind: 'WORK' },
-  { id: 'guild', name: 'GUILD HALL', tab: 'GUILD', kind: 'ORG WORK' },
-  { id: 'academy', name: 'ACADEMY', tab: 'ACADEMY', kind: 'EDUCATION' },
+  {
+    id: 'missions',
+    name: 'MISSIONS',
+    tab: 'MISSIONS',
+    kind: 'WORK',
+    titleLabel: 'POSITION',
+    orgLabel: 'COMPANY',
+  },
+  {
+    id: 'guild',
+    name: 'GUILD HALL',
+    tab: 'GUILD',
+    kind: 'ORG WORK',
+    titleLabel: 'POSITION',
+    orgLabel: 'ORGANIZATION',
+  },
+  {
+    id: 'academy',
+    name: 'ACADEMY',
+    tab: 'ACADEMY',
+    kind: 'EDUCATION',
+    titleLabel: 'PROGRAM',
+    orgLabel: 'SCHOOL',
+  },
 ];
 
 export function isCurrentQuest(period: string): boolean {
@@ -50,8 +80,10 @@ export function buildQuests(): Quest[] {
         n: i + 1,
         period: e.period,
         title: e.role,
+        short: e.role,
         org: e.organization,
         detail: e.detail,
+        highlights: [],
         current: isCurrentQuest(e.period),
       }),
     ),
@@ -62,8 +94,10 @@ export function buildQuests(): Quest[] {
         n: i + 1,
         period: e.period,
         title: e.role,
+        short: e.role,
         org: e.organization,
         detail: e.detail,
+        highlights: [],
         current: isCurrentQuest(e.period),
       }),
     ),
@@ -74,8 +108,10 @@ export function buildQuests(): Quest[] {
         n: i + 1,
         period: e.period,
         title: e.program,
+        short: e.short,
         org: e.school,
-        detail: e.detail,
+        detail: '',
+        highlights: e.highlights,
         current: isCurrentQuest(e.period),
       }),
     ),
@@ -85,6 +121,15 @@ export function buildQuests(): Quest[] {
 /** The quest to open on: the newest mission. */
 export function defaultQuestIndex(quests: readonly Quest[]): number {
   return quests.map((q) => q.region).lastIndexOf('missions');
+}
+
+/** Indexes into `quests` for one region's log, newest first. Map nodes keep their oldest-first numbers. */
+export function logOrder(quests: readonly Quest[], region: Region): number[] {
+  return quests
+    .map((q, i) => ({ n: q.n, i, region: q.region }))
+    .filter((q) => q.region === region)
+    .sort((a, b) => b.n - a.n)
+    .map((q) => q.i);
 }
 
 /** Picking a region filter keeps the selection if it is inside, else jumps to that region's newest quest. */

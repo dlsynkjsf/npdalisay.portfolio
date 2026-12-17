@@ -48,17 +48,6 @@
   );
 }
 
-.title-credit {
-  position: absolute;
-  top: calc(var(--p) * 3);
-  left: 0;
-  right: 0;
-  margin: 0;
-  color: var(--ink-muted);
-  font:
-    500 14px/1 var(--font-menu),
-    sans-serif;
-}
 
 .title-stack {
   position: relative;
@@ -175,9 +164,6 @@
   gap: calc(var(--b) * 4);
 }
 
-.title-menu-row .arcade-button {
-  font-size: var(--arcade-sound-size);
-}
 
 .title-menu .arcade-button:hover {
   background: #fffaf0;
@@ -206,7 +192,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .title-power {
+  :where([data-intro]) .title-power {
     display: block;
     position: absolute;
     inset: 0;
@@ -214,7 +200,7 @@
     pointer-events: none;
   }
 
-  .title-power i {
+  :where([data-intro]) .title-power i {
     position: absolute;
     left: 0;
     right: 0;
@@ -222,16 +208,16 @@
     background: var(--ink);
   }
 
-  .title-power i:first-child {
+  :where([data-intro]) .title-power i:first-child {
     top: 0;
     animation: power-up 420ms steps(7) 260ms forwards;
   }
-  .title-power i:last-child {
+  :where([data-intro]) .title-power i:last-child {
     bottom: 0;
     animation: power-down 420ms steps(7) 260ms forwards;
   }
 
-  .title-power::after {
+  :where([data-intro]) .title-power::after {
     content: '';
     position: absolute;
     left: 8%;
@@ -242,47 +228,21 @@
     animation: power-line 520ms steps(4) forwards;
   }
 
-  .title-tile {
+  :where([data-intro]) .title-tile {
     animation: tile-drop 380ms steps(5) var(--title-drop-delay) backwards;
   }
-  .title-tile canvas {
-    animation: bob 2.4s steps(1) var(--title-bob-delay) infinite;
-  }
-  .title-tile:nth-child(1) {
-    --title-drop-delay: 700ms;
-    --title-bob-delay: 1.2s;
-  }
-  .title-tile:nth-child(2) {
-    --title-drop-delay: 790ms;
-    --title-bob-delay: 1.8s;
-  }
-  .title-tile:nth-child(3) {
-    --title-drop-delay: 880ms;
-    --title-bob-delay: 1.5s;
-  }
-  .title-tile:nth-child(4) {
-    --title-drop-delay: 970ms;
-    --title-bob-delay: 2.1s;
-  }
-  .title-plate {
+  :where([data-intro]) .title-plate {
     animation: pop 300ms steps(4) 620ms backwards;
   }
-  .title-ribbon {
+  :where([data-intro]) .title-ribbon {
     animation: pop 260ms steps(3) 1050ms backwards;
   }
-  .title-menu > * {
+  :where([data-intro]) .title-menu > * {
     animation: fade-steps 300ms steps(3) 1200ms backwards;
   }
-  .title-menu > .title-menu-row {
+  :where([data-intro]) .title-menu > .title-menu-row {
     animation-delay: 1320ms;
   }
-  .title-credit {
-    animation: fade-steps 300ms steps(3) 1400ms backwards;
-  }
-  .title-cursor {
-    animation: blink 900ms steps(1) infinite;
-  }
-
   @keyframes power-up {
     to {
       translate: 0 -100%;
@@ -349,11 +309,6 @@
       opacity: 0;
     }
   }
-  @keyframes blink {
-    50% {
-      opacity: 0;
-    }
-  }
 }
 
 .title-wipe {
@@ -370,3 +325,55 @@
 .title-wipe .title-wipe-covered[data-oxide] {
   background: var(--oxide);
 }
+
+/* Attract mode: a stepped glint crosses Press Start every few seconds while the cursor blinks. */
+.title-menu .title-start {
+  position: relative;
+  overflow: hidden;
+}
+:where(html[data-motion='full']) {
+  .title-tile canvas {
+    animation: bob 2.4s steps(1) var(--title-bob-delay) infinite;
+  }
+  .title-tile:nth-child(1) {
+    --title-drop-delay: 700ms;
+    --title-bob-delay: 1.2s;
+  }
+  .title-tile:nth-child(2) {
+    --title-drop-delay: 790ms;
+    --title-bob-delay: 1.8s;
+  }
+  .title-tile:nth-child(3) {
+    --title-drop-delay: 880ms;
+    --title-bob-delay: 1.5s;
+  }
+  .title-tile:nth-child(4) {
+    --title-drop-delay: 970ms;
+    --title-bob-delay: 2.1s;
+  }
+  .title-cursor {
+    animation: blink 900ms steps(1) infinite;
+  }
+
+  .title-menu .title-start::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -40%;
+    width: 22%;
+    background: rgba(255, 253, 246, 0.55);
+    transform: skewX(-20deg);
+    pointer-events: none;
+    animation: glint 3.4s steps(1) 1.6s infinite;
+  }
+}
+@keyframes glint {
+    0% { translate: 0 0; }
+    80% { translate: 120% 0; }
+    84% { translate: 240% 0; }
+    88% { translate: 360% 0; }
+    92% { translate: 480% 0; }
+    96% { translate: 600% 0; }
+    100% { translate: 0 0; }
+  }

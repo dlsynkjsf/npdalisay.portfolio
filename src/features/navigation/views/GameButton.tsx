@@ -1,4 +1,4 @@
-import { useReducedMotion } from '@/src/shared/hooks/useMediaQuery';
+import { useReducedMotion } from '@/src/shared/viewModels/motion';
 
 /** 16x9 pixel gamepad drawn as crisp SVG rects: cream body, ink outline and d-pad, oxide face buttons. */
 const ROWS = [
@@ -53,11 +53,11 @@ export function GameButton({ onClick }: { onClick: () => void }) {
   return (
     <button
       type="button"
-      className="music-toggle gamepad"
+      className="icon-button gamepad"
       aria-label="Game mode"
       onClick={onClick}
     >
-      <span className="music-icon pad-icon" aria-hidden="true">
+      <span className="button-icon pad-icon" aria-hidden="true">
         <Gamepad />
       </span>
       <span className="tip" aria-hidden="true">

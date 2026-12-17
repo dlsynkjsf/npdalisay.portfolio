@@ -87,13 +87,17 @@ function catmull(a: number, b: number, c: number, d: number, t: number) {
   );
 }
 
-/** Paints the world map: region bands, trees, dotted routes, landmarks; regions outside the filter fade to paper. */
+/**
+ * Paints the world map: region bands, trees, dotted routes, landmarks; regions outside the filter
+ * fade to paper. Returns a repaint that shifts the route dashes by `phase` (0–3 samples) so they
+ * march from each region's first quest toward its newest. Ground and trees are painted once.
+ */
 export function drawMap(
   cv: HTMLCanvasElement,
   L: Record<Region, MapLayout>,
   P: number,
   focus: RegionFilter,
-) {
+): (phase: number) => void {
   const W = Math.floor(cv.clientWidth / P),
     H = Math.floor(cv.clientHeight / P);
   cv.width = W;
@@ -153,52 +157,69 @@ export function drawMap(
         for (let dx = 0; dx < 3; dx++)
           put(x + dx, y + dy, dy < 3 ? PK.bgd : PK.oxd);
     }
-  // routes
-  for (const r of REGIONS) {
-    const pts = L[r.id].nodes.map(
-      ([u, v]) => [u * W, v * H] as [number, number],
-    );
-    let s = 0;
-    for (let i = 0; i < pts.length - 1; i++) {
-      const p0 = pts[Math.max(0, i - 1)],
-        p1 = pts[i],
-        p2 = pts[i + 1],
-        p3 = pts[Math.min(pts.length - 1, i + 2)];
-      const n = Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) * 2);
-      for (let k = 0; k < n; k++) {
-        const t = k / n;
-        const x = Math.round(catmull(p0[0], p1[0], p2[0], p3[0], t)),
-          y = Math.round(catmull(p0[1], p1[1], p2[1], p3[1], t));
-        if (++s % 4 > 1) continue;
-        for (let dy = -1; dy <= 1; dy++)
-          for (let dx = -1; dx <= 1; dx++)
-            put(
-              x + dx,
-              y + dy,
-              dx === 0 && dy === 0 ? ROUTE[r.id][1] : ROUTE[r.id][0],
-            );
+  const base = b.slice();
+
+  return (phase: number) => {
+    b.set(base);
+    paintRoutes(phase);
+    paintLandmarks();
+    dimOthers();
+    ctx.putImageData(img, 0, 0);
+  };
+
+  function paintRoutes(phase: number) {
+    for (const r of REGIONS) {
+      const pts = L[r.id].nodes.map(
+        ([u, v]) => [u * W, v * H] as [number, number],
+      );
+      let s = 0;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[Math.max(0, i - 1)],
+          p1 = pts[i],
+          p2 = pts[i + 1],
+          p3 = pts[Math.min(pts.length - 1, i + 2)];
+        const n = Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) * 2);
+        for (let k = 0; k < n; k++) {
+          const t = k / n;
+          const x = Math.round(catmull(p0[0], p1[0], p2[0], p3[0], t)),
+            y = Math.round(catmull(p0[1], p1[1], p2[1], p3[1], t));
+          if ((((++s - phase) % 4) + 4) % 4 > 1) continue;
+          for (let dy = -1; dy <= 1; dy++)
+            for (let dx = -1; dx <= 1; dx++)
+              put(
+                x + dx,
+                y + dy,
+                dx === 0 && dy === 0 ? ROUTE[r.id][1] : ROUTE[r.id][0],
+              );
+        }
       }
     }
   }
+
   // landmarks, with a hard ink shadow
-  for (const r of REGIONS) {
-    const rows = SPRITES[r.id],
-      w = rows[0].length;
-    const ox = Math.round(L[r.id].lm[0] * W - w / 2),
-      oy = Math.round(L[r.id].lm[1] * H - rows.length);
-    for (let i = 0; i < rows.length; i++)
-      for (let j = 0; j < w; j++)
-        if (rows[i][j] !== '.' && rows[i][j] !== undefined)
-          put(ox + j + 2, oy + i + 2, PK.ink);
-    paintSprite(b, W, rows, ox, oy, SPR_PAL);
+  function paintLandmarks() {
+    for (const r of REGIONS) {
+      const rows = SPRITES[r.id],
+        w = rows[0].length;
+      const ox = Math.round(L[r.id].lm[0] * W - w / 2),
+        oy = Math.round(L[r.id].lm[1] * H - rows.length);
+      for (let i = 0; i < rows.length; i++)
+        for (let j = 0; j < w; j++)
+          if (rows[i][j] !== '.' && rows[i][j] !== undefined)
+            put(ox + j + 2, oy + i + 2, PK.ink);
+      paintSprite(b, W, rows, ox, oy, SPR_PAL);
+    }
   }
+
   // dim the regions that are not in focus
-  if (focus !== 'all')
-    for (const r of REGIONS)
-      if (r.id !== focus) {
-        for (let y = 0; y < H; y++)
-          for (let x = 0; x < W; x++)
-            if (inBand(r.id, x, y) && dith(x, y, 0.7)) b[y * W + x] = PK.paper;
-      }
-  ctx.putImageData(img, 0, 0);
+  function dimOthers() {
+    if (focus !== 'all')
+      for (const r of REGIONS)
+        if (r.id !== focus) {
+          for (let y = 0; y < H; y++)
+            for (let x = 0; x < W; x++)
+              if (inBand(r.id, x, y) && dith(x, y, 0.7))
+                b[y * W + x] = PK.paper;
+        }
+  }
 }

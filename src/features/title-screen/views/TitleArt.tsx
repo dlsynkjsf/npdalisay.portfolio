@@ -1,6 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { styleTitleMask, titleFontSize } from '../models/pixel-title';
 
+/** Gap between the inked edges of neighbouring letters, in art px per 10px of font size. */
+const INK_GAP = 2.2;
+
+/** A glyph's inked span relative to its pen position, in whole px. */
+function inkOf(context: CanvasRenderingContext2D, ch: string) {
+  const m = context.measureText(ch);
+  const left = Math.floor(-m.actualBoundingBoxLeft);
+  return { left, width: Math.ceil(m.actualBoundingBoxRight) - left };
+}
+
 const lines = ['NIKOLAS', 'JOSEF', 'DALISAY'];
 const measureFont = '10px "Jersey 10"';
 
@@ -48,10 +58,14 @@ export function TitleArt({
     const glyphContext = glyphs.getContext('2d');
     if (!glyphContext) return;
 
+    // Letters are placed by their inked edges, not the font's advance widths: advances carry uneven
+    // side bearings (an L's empty right side, a narrow I), which read as uneven gaps once each glyph
+    // gains an outline and drop shadow. Every pair of neighbours gets the same `gap` of art px.
+    const tracked = (line: string, gap: number) =>
+      line.split('').reduce((w, ch) => w + inkOf(glyphContext, ch).width, 0) +
+      gap * (line.length - 1);
     glyphContext.font = measureFont;
-    const width10 = Math.max(
-      ...lines.map((line) => glyphContext.measureText(line).width),
-    );
+    const width10 = Math.max(...lines.map((line) => tracked(line, INK_GAP)));
     const size = titleFontSize(
       screenWArt,
       (screenHArt * 2) / lines.length,
@@ -60,13 +74,16 @@ export function TitleArt({
     );
     const titleFont = `${size}px "Jersey 10"`;
     glyphContext.font = titleFont;
-    const metrics = lines.map((line) => glyphContext.measureText(line));
+    const track = Math.max(4, Math.round((size / 10) * INK_GAP));
     const ascent = Math.ceil(
-      Math.max(...metrics.map((metric) => metric.actualBoundingBoxAscent)),
+      Math.max(
+        ...lines.map(
+          (line) => glyphContext.measureText(line).actualBoundingBoxAscent,
+        ),
+      ),
     );
-    const maxWidth = Math.ceil(
-      Math.max(...metrics.map((metric) => metric.width)),
-    );
+    const widths = lines.map((line) => tracked(line, track));
+    const maxWidth = Math.ceil(Math.max(...widths));
     const gap = (size / 10) * 2;
     const pad = 3;
     const w = maxWidth + pad * 2 + 2;
@@ -76,13 +93,14 @@ export function TitleArt({
     glyphs.height = h;
     glyphContext.font = titleFont;
     glyphContext.fillStyle = '#fff';
-    lines.forEach((line, i) =>
-      glyphContext.fillText(
-        line,
-        Math.round(pad + (maxWidth - metrics[i].width) / 2),
-        lineTops[i] + ascent,
-      ),
-    );
+    lines.forEach((line, i) => {
+      let x = Math.round(pad + (maxWidth - widths[i]) / 2);
+      for (const ch of line.split('')) {
+        const ink = inkOf(glyphContext, ch);
+        glyphContext.fillText(ch, x - ink.left, lineTops[i] + ascent);
+        x += ink.width + track;
+      }
+    });
 
     const rgba = glyphContext.getImageData(0, 0, w, h).data;
     const mask = new Uint8Array(w * h);

@@ -18,7 +18,7 @@ export function ArcadeWindow({
 }: ArcadeWindowProps) {
   const id = useId();
   return (
-    <section className={`win ${className}`} aria-labelledby={id}>
+    <section className={`win ${className}`} aria-labelledby={id} data-boot-item>
       <header className={`win-bar ${tone}`}>
         <i className="screw" aria-hidden="true" />
         <h3 id={id}>{title}</h3>

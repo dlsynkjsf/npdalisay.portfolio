@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { NIKO_H, NIKO_PAL, NIKO_W, nikoRows, type NikoPose } from './niko-sprite'
 
-const poses: NikoPose[] = ['idle', 'runA', 'runB', 'jump']
+const poses: NikoPose[] = ['idle', 'runA', 'runB', 'jump', 'duck']
 
 test('every pose is 18×26', () => {
   expect([NIKO_W, NIKO_H]).toEqual([18, 26])

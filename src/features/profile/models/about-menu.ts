@@ -1,5 +1,20 @@
 import { aboutCopy, heroCopy } from '@/lib/portfolio-data';
 
+/** Push pin for the panel's pin toggle (9 × 11, painted in one colour). */
+export const PIN_ICON = [
+  '.OOOOOOO.',
+  '..OOOOO..',
+  '..OOOOO..',
+  '..OOOOO..',
+  '.OOOOOOO.',
+  'OOOOOOOOO',
+  '....O....',
+  '....O....',
+  '....O....',
+  '....O....',
+  '....O....',
+];
+
 /** 1-bit menu icons, painted in ink. */
 export const MENU_ICONS = {
   id: [
@@ -77,7 +92,7 @@ export const MENU_ITEMS = [
 
 export type MenuId = (typeof MENU_ITEMS)[number]['id'];
 
-/** The slab that jitters to invite the first hover. */
+/** The menu entry highlighted in oxide red. */
 export const HIGHLIGHT_ID: MenuId = 'profile';
 
 /** Story pages: the hero lede first, then the about paragraphs. */

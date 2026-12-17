@@ -69,3 +69,8 @@
   .slots { padding-left: 0; }
   .slot.empty { display: none; }
 }
+/* ---------- motion: picks sink on press and flash twice ---------- */
+.slots .slot:active { translate: 0 2px; }
+:where(html[data-motion='full']) {
+  .slots .slot[aria-pressed='true'], .bag .tab[aria-selected='true'] { animation: sel-flash 300ms steps(1); }
+}

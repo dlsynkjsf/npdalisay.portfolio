@@ -82,3 +82,11 @@ export function paintSprite(
     }
   }
 }
+
+/** Blends packed colour `c` toward `tone` by `k` (0 keeps `c`, 1 gives `tone`). Transparent pixels stay transparent. */
+export function blendPacked(c: number, tone: number, k: number): number {
+  if (c >>> 24 === 0) return c
+  const at = (v: number, shift: number) => (v >>> shift) & 255
+  const ch = (shift: number) => Math.round(at(c, shift) + (at(tone, shift) - at(c, shift)) * k)
+  return ((255 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)) >>> 0
+}

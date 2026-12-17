@@ -3,6 +3,7 @@ import { FaJava } from 'react-icons/fa';
 import {
   SiAdobepremierepro,
   SiAmazonaws,
+  SiApacheairflow,
   SiCanva,
   SiCss3,
   SiDart,
@@ -10,6 +11,7 @@ import {
   SiFigma,
   SiFirebase,
   SiFlutter,
+  SiFramer,
   SiGit,
   SiGoogle,
   SiHtml5,
@@ -27,6 +29,7 @@ import {
   SiTailwindcss,
   SiTypescript,
   SiVercel,
+  SiVite,
 } from 'react-icons/si';
 
 const N8nIcon: IconType = (props) => (
@@ -55,6 +58,10 @@ export const skillIcons: Record<string, IconType> = {
   'Spring Boot': SiSpringboot,
   Flutter: SiFlutter,
   'Tailwind CSS': SiTailwindcss,
+  Vite: SiVite,
+  // Simple Icons has no Motion mark; Motion began as Framer Motion, so it wears the Framer logo.
+  Motion: SiFramer,
+  'Apache Airflow': SiApacheairflow,
   AWS: SiAmazonaws,
   Firebase: SiFirebase,
   Supabase: SiSupabase,

@@ -1,3 +1,4 @@
+import type { WorldFrame } from '../viewModels/world-session';
 import type { ZoneId } from '@/lib/portfolio-data';
 import {
   NIKO_H,
@@ -5,18 +6,24 @@ import {
   NIKO_W,
   nikoRows,
 } from '@/src/shared/models/niko-sprite';
-import { PK, clamp, dith, mix, paintSprite } from '@/src/shared/models/pixel';
+import {
+  PK,
+  blendPacked,
+  clamp,
+  dith,
+  mix,
+  paintSprite,
+} from '@/src/shared/models/pixel';
 import { hash } from '@/src/shared/models/hash';
 import {
   CHEVRON,
-  GAME_KINDS,
   HAZARDS,
   HAZARD_KINDS,
-  NIKO_FRAC,
+  playerX,
   blinkPals,
   decorLift,
   hazardsIn,
-  type Hz,
+  type PlacedHazard,
 } from '../models/hazards';
 import { drawLandmarks } from '../models/landmarks';
 import { CHUNK, heightAt } from '../models/world';
@@ -31,17 +38,8 @@ const SKY: Record<ZoneId, [number, number]> = {
   save: [PK.ink, PK.bgdeep],
 };
 const ZONE_LIST = Object.keys(SKY) as ZoneId[];
+const JUMP_ARROW = [...CHEVRON.rows].reverse();
 const DAY: ZoneId[] = ['street', 'campus', 'map'];
-
-export type Frame = {
-  world: number;
-  from: ZoneId;
-  to: ZoneId;
-  tlv: number;
-  t: number;
-  reduced: boolean;
-  game: null | { lift: number; over: boolean; hazards: Hz[] };
-};
 
 export function createRenderer(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext('2d')!;
@@ -149,8 +147,28 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     }
   }
 
-  function draw(f: Frame, nikoMoving: boolean) {
-    const t = f.reduced ? 0 : f.t;
+  // Game mode mutes the scene toward a dark slate so dithered backgrounds stop shimmering and the
+  // full-colour obstacles and Niko read at a glance. Colours repeat, so results are cached.
+  const CALM_TONE = blendPacked(PK.bgdeep, PK.ink, 0.5);
+  const CALM_K = 0.6;
+  const calmCache = new Map<number, number>();
+  function calm(b: Uint32Array) {
+    let last = -1;
+    let out = 0;
+    for (let i = 0; i < b.length; i++) {
+      const c = b[i];
+      if (c !== last) {
+        last = c;
+        const hit = calmCache.get(c);
+        out = hit ?? blendPacked(c, CALM_TONE, CALM_K);
+        if (hit === undefined) calmCache.set(c, out);
+      }
+      b[i] = out;
+    }
+  }
+
+  function draw(f: WorldFrame, time: number) {
+    const t = f.reduced ? 0 : time;
     const wx0 = Math.floor(f.world);
     const baseY = groundTop;
     const used = new Set<ZoneId>([f.from, f.to]);
@@ -163,7 +181,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       drawFar(b, W, baseY - 2, ZONES[z].far, wx0, t);
       mid(b, z, wx0);
     }
-    const lvx = (x: number) => clamp(f.tlv * 1.6 - (x / W) * 0.6, 0, 1);
+    const lvx = (x: number) => clamp(f.blend * 1.6 - (x / W) * 0.6, 0, 1);
     const pick = (x: number, y: number): ZoneId => {
       const l = lvx(x);
       return l >= 1 ? f.to : l <= 0 ? f.from : dith(x, y, l) ? f.to : f.from;
@@ -180,21 +198,20 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     }
     const colZone = (sx: number): ZoneId =>
       lvx(clamp(sx, 0, W - 1)) >= 0.5 ? f.to : f.from;
-    const kindAt = (x: number) =>
-      f.game ? GAME_KINDS : HAZARD_KINDS[colZone(x - wx0)];
-    const hz = f.game
+    const kindAt = (x: number) => HAZARD_KINDS[colZone(x - wx0)];
+    const hazards = f.game
       ? f.game.hazards
-      : hazardsIn(wx0 - 20, wx0 + W + 20, kindAt, false);
-    const nikoX = Math.round(W * NIKO_FRAC);
-    // props
+      : hazardsIn(wx0 - 20, wx0 + W + 20, kindAt);
+    const nikoX = playerX(W);
+    // props: scenery only; the game drops them so nothing but hazards stands on the track
     for (
-      let c = Math.floor(wx0 / CHUNK) - 1;
+      let c = f.game ? Infinity : Math.floor(wx0 / CHUNK) - 1;
       c * CHUNK < wx0 + W + CHUNK;
       c++
     ) {
       if (hash(c * 31 + 9) >= 0.6) continue;
       const x = c * CHUNK + 4 + Math.round(hash(c * 37) * 18);
-      if (hz.some((o) => x + 10 > o.x - 8 && x < o.x + o.w + 8)) continue;
+      if (hazards.some((o) => x + 10 > o.x - 8 && x < o.x + o.w + 8)) continue;
       const props = ZONES[colZone(x - wx0)].props;
       const sp = PROP_SPRITES[props[Math.floor(hash(c * 41) * props.length)]];
       let pal = sp.pal;
@@ -213,37 +230,32 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         pal,
       );
     }
+    if (f.game) calm(buf);
     // hazards
-    let next: Hz | null = null;
-    for (const o of hz) {
+    let next: PlacedHazard | null = null;
+    for (const o of hazards) {
       const h = HAZARDS[o.kind];
       const bp = blinkPals(h);
       const pal = bp
         ? bp[!f.reduced && Math.floor(t / 260) % 2 ? 1 : 0]
         : h.pal;
-      paintSprite(
-        buf,
-        W,
-        h.rows,
-        o.x - wx0,
-        baseY - heightAt(o.x + 3) - o.h,
-        pal,
-      );
+      paintSprite(buf, W, h.rows, o.x - wx0, baseY - o.bottom - o.h, pal);
       if (o.x - wx0 > nikoX + NIKO_W && (!next || o.x < next.x)) next = o;
     }
     if (
       next &&
       next.x - wx0 < W - 8 &&
-      (f.reduced || Math.floor(t / 220) % 2 === 0)
+      (f.game || f.reduced || Math.floor(t / 220) % 2 === 0)
     ) {
-      const cx = next.x - wx0 + Math.floor(next.w / 2) - 4;
+      const cx =
+        next.x - wx0 + Math.floor((next.w - CHEVRON.rows[0].length) / 2);
       const bob = f.reduced ? 0 : Math.floor(t / 220) % 4 === 0 ? 1 : 0;
       paintSprite(
         buf,
         W,
-        CHEVRON.rows,
+        f.game && next.kind !== 'drone' ? JUMP_ARROW : CHEVRON.rows,
         cx,
-        baseY - heightAt(next.x + 3) - next.h - 9 - bob,
+        baseY - next.bottom - next.h - 9 - bob,
         CHEVRON.pal,
       );
     }
@@ -252,11 +264,12 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       ? f.game.lift
       : f.reduced
         ? 0
-        : decorLift(hz, wx0 + nikoX);
-    const pose =
-      lift > 1
+        : decorLift(hazards, wx0 + nikoX);
+    const pose = f.game?.ducking
+      ? 'duck'
+      : lift > 1
         ? 'jump'
-        : !nikoMoving || f.reduced
+        : !f.moving
           ? 'idle'
           : Math.floor(f.world / 5) % 2
             ? 'runA'
@@ -271,16 +284,15 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       NIKO_PAL,
     );
     ctx.putImageData(img, 0, 0);
-    return { nikoBox: { x: nikoX, groundY: baseY, P }, W, H, P, groundTop };
   }
 
   return {
     resize,
     draw,
-    get P() {
+    get pixelScale() {
       return P;
     },
-    get W() {
+    get width() {
       return W;
     },
   };

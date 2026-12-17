@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   buildQuests,
   deepLink,
@@ -12,10 +12,10 @@ const quests = buildQuests();
 
 type MapState = { filter: RegionFilter; selected: number };
 
-function initialState(): MapState {
+function initialState(hash: string): MapState {
   const start = defaultQuestIndex(quests);
   return (
-    deepLink(quests, start, window.location.hash) ?? {
+    deepLink(quests, start, hash) ?? {
       filter: 'all',
       selected: start,
     }
@@ -23,8 +23,10 @@ function initialState(): MapState {
 }
 
 /** World map state: the selected quest and the region filter shared by the map and the log. */
-export function useWorldMapViewModel() {
-  const [{ filter, selected }, setState] = useState<MapState>(initialState);
+export function useWorldMapViewModel(initialHash: string) {
+  const [{ filter, selected }, setState] = useState(() =>
+    initialState(initialHash),
+  );
 
   const setFilter = (next: RegionFilter) =>
     setState((current) => ({
@@ -32,15 +34,8 @@ export function useWorldMapViewModel() {
       selected: selectionForFilter(quests, current.selected, next),
     }));
 
-  // `#education` and `#experience` links opened while the page is up update the map too.
-  useEffect(() => {
-    const onHash = () =>
-      setState(
-        (current) =>
-          deepLink(quests, current.selected, window.location.hash) ?? current,
-      );
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+  const followHash = useCallback((hash: string) => {
+    setState((current) => deepLink(quests, current.selected, hash) ?? current);
   }, []);
 
   /** Picking a node outside the filter switches the filter to its region. */
@@ -55,7 +50,7 @@ export function useWorldMapViewModel() {
 
   return {
     quests,
-    quest: quests[selected],
+    followHash,
     selected,
     filter,
     setFilter,

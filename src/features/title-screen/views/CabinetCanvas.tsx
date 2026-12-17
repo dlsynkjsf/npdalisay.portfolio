@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useReducedMotion } from '@/src/shared/viewModels/motion';
 import type { CabinetGeometry } from '../models/cabinet-geometry';
 import { buildCabinetLayer } from '../models/cabinet-layer';
 import { buildPathMask } from '../models/screen-paths';
@@ -10,6 +11,7 @@ type CabinetCanvasProps = {
 };
 
 export function CabinetCanvas({ geometry, knobHits }: CabinetCanvasProps) {
+  const reduced = useReducedMotion();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const knobHitsRef = useRef(knobHits);
   const { W, H, P } = geometry;
@@ -27,14 +29,9 @@ export function CabinetCanvas({ geometry, knobHits }: CabinetCanvasProps) {
     const path = buildPathMask(geometry, layer.region);
     const image = context.createImageData(geometry.W, geometry.H);
     const pixels = new Uint32Array(image.data.buffer);
-    const motionPreference = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    );
-    let reduced = motionPreference.matches;
     let inView = false;
     let request: number | null = null;
     let lastTime = -Infinity;
-    let lastReduced: boolean | undefined;
 
     const render = (t: number) => {
       composeTitleFrame(
@@ -48,7 +45,6 @@ export function CabinetCanvas({ geometry, knobHits }: CabinetCanvasProps) {
       );
       context.putImageData(image, 0, 0);
       lastTime = t;
-      lastReduced = reduced;
     };
 
     function stop() {
@@ -68,15 +64,10 @@ export function CabinetCanvas({ geometry, knobHits }: CabinetCanvasProps) {
       if (!inView || document.hidden || reduced) stop();
       if (!inView || document.hidden) return;
       if (reduced) {
-        if (lastReduced !== true) render(performance.now());
+        if (lastTime === -Infinity) render(performance.now());
       } else if (request === null) {
         request = window.requestAnimationFrame(tick);
       }
-    }
-
-    function onMotionChange(event: MediaQueryListEvent) {
-      reduced = event.matches;
-      updatePlayback();
     }
 
     const observer = new IntersectionObserver(([entry]) => {
@@ -85,15 +76,13 @@ export function CabinetCanvas({ geometry, knobHits }: CabinetCanvasProps) {
     });
     observer.observe(canvas);
     document.addEventListener('visibilitychange', updatePlayback);
-    motionPreference.addEventListener('change', onMotionChange);
 
     return () => {
       stop();
       observer.disconnect();
       document.removeEventListener('visibilitychange', updatePlayback);
-      motionPreference.removeEventListener('change', onMotionChange);
     };
-  }, [geometry]);
+  }, [geometry, reduced]);
 
   return (
     <canvas

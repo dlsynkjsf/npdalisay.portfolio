@@ -1,15 +1,8 @@
-.type-badge { font: 600 14px/1 var(--font-menu); letter-spacing: .1em; padding: var(--s2) var(--s3); background: var(--ink); color: var(--paper-raised); box-shadow: var(--notch-s); margin: 2px; white-space: nowrap; }
+.type-badge { min-height: 28px; font: 600 14px/1 var(--font-menu); letter-spacing: .1em; padding: var(--s2) var(--s3); background: var(--ink); color: var(--paper-raised); box-shadow: var(--notch-s); margin: 2px; white-space: nowrap; }
 @media (max-width: 720px) {
-  .type-badge { grid-column: 2; justify-self: start; }
+  .type-badge { grid-column: 2; justify-self: start; padding-inline: 8px; }
 }
-.type-badge { min-height: 28px; }
-@media (max-width: 720px) {
-  .type-badge { font-size: 14px; }
-}
-@media (max-width: 720px) {
-  .type-badge { padding-inline: 8px; }
-}
-/* ---------- party: pokemon party screen ---------- */
+/* Party members */
 .pk-screen { margin: 4px; padding: var(--s5); display: flex; flex-direction: column; gap: var(--s5); background-color: #9dadb3; background-image: repeating-linear-gradient(135deg, transparent 0 28px, rgba(247,241,227,.22) 28px 56px); box-shadow: var(--notch), 8px 12px 0 0 var(--oxide-dark), var(--halo); }
 .pk-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--s8); align-items: stretch; padding: var(--s3) var(--s3) 0 var(--s4); }
 .pk-card { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: var(--s4); min-height: 300px; padding: var(--s6) var(--s6) var(--s5) 88px; background: var(--paper-raised); border: 8px solid var(--oxide); border-radius: 28px; box-shadow: 0 0 0 4px var(--ink), 8px 10px 0 4px var(--oxide-dark); }
@@ -82,11 +75,11 @@
 @media (max-width: 720px) {
   .pk-bar .pk-right { grid-column: 3; grid-row: 1; justify-self: end; max-width: 11ch; }
 }
-/* I9 · party badges size to their longest word; multi-word roles wrap at the space */
+/* Wrap long role names between words. */
 @media (max-width: 720px) {
   .pk-bar .pk-right { width: min-content; max-width: none; white-space: normal; }
 }
-/* ---------- round 8 · party summary card: header strip, id row, stat rows, notes box ---------- */
+/* Party summary */
 .pk-card { display: flex; flex-direction: column; justify-content: flex-start; gap: 0; min-height: 0; padding: 0; }
 .pk-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); min-height: 52px; padding: 0 var(--s5) 0 88px; background: var(--oxide-dark); color: var(--paper-raised); border-bottom: 4px solid var(--ink); border-radius: 20px 20px 0 0; font: 600 18px/1 var(--font-menu); letter-spacing: .14em; }
 .pk-pips { display: flex; gap: 6px; }
@@ -120,4 +113,13 @@
   .pk-card .pk-role { font-size: 14px; padding: 4px var(--s3); }
   .pk-notes { padding: var(--s4) var(--s4) var(--s3); }
   .pk-card .pk-desc { font-size: 16px; }
+}
+/* Every member's card shares one cell (StableStack): the box holds the tallest card's size, so picking a member never resizes it. */
+.pk-card-stack { min-width: 0; }
+.pk-card-stack > * { display: flex; flex-direction: column; }
+.pk-card-stack .pk-card { flex: 1; }
+/* ---------- motion: the new leader's card flashes twice; bench bars sink on press ---------- */
+.pk-bar:active { translate: 0 2px; box-shadow: 4px 4px 0 0 var(--oxide-dark); }
+:where(html[data-motion='full']) {
+  .pk-card-stack > [data-active] .pk-card { animation: sel-flash 300ms steps(1); }
 }

@@ -53,6 +53,38 @@ test('models files are .ts and stay pure', () => {
   expect(violations).toEqual([]);
 });
 
+test('models and view models do not depend on higher UI layers', () => {
+  const violations: string[] = [];
+  for (const { path, imports } of files) {
+    const model = path.includes('/models/');
+    if (!model && !path.includes('/viewModels/')) continue;
+    for (const specifier of imports) {
+      if (
+        specifier.includes('/views/') ||
+        specifier.includes('/components/') ||
+        (model &&
+          (specifier.includes('/viewModels/') || specifier.includes('/hooks/')))
+      ) {
+        violations.push(path + ': imports ' + specifier);
+      }
+    }
+  }
+  expect(violations).toEqual([]);
+});
+
+test('view models leave DOM queries, scrolling and focus to views', () => {
+  const violations = files
+    .filter(
+      ({ path, source }) =>
+        path.includes('/viewModels/') &&
+        /\bdocument\.|\b(?:querySelector(?:All)?|scrollIntoView|focus)\s*\(/.test(
+          source,
+        ),
+    )
+    .map(({ path }) => path);
+  expect(violations).toEqual([]);
+});
+
 test('shared never imports features', () => {
   const violations: string[] = [];
   for (const { file, path, imports } of sharedFiles) {

@@ -9,10 +9,9 @@ export function stageLabel(number: string): string {
   return `Stage ${number}`;
 }
 
-export function projectAccess(
-  project: Pick<Project, 'repositoryUrl' | 'status'>,
-): StageAccess {
-  if (project.repositoryUrl) return { kind: 'public', label: 'Public' };
+/** The stage chip mirrors the project's `status` in the portfolio data. */
+export function projectAccess(project: Pick<Project, 'status'>): StageAccess {
+  if (project.status === 'Public') return { kind: 'public', label: 'Public' };
   if (project.status === 'NDA') return { kind: 'nda', label: 'NDA' };
   return { kind: 'private', label: 'Private' };
 }

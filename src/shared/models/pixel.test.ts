@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { dith, inRoundRect, pack, paintSprite } from './pixel'
+import { blendPacked, dith, inRoundRect, pack, paintSprite } from './pixel'
 
 const block = (level: number) =>
   Array.from({ length: 16 }, (_, i) => dith(i % 4, Math.floor(i / 4), level))
@@ -36,3 +36,12 @@ test('paintSprite clips safely', () => {
   paintSprite(buffer, 3, ['X'], 3, 3, palette)
   expect([...buffer]).toEqual([color, 0, 0, 0, color, 0, 0, 0, color])
 })
+
+test('blendPacked moves a colour toward the tone and keeps transparency', () => {
+  const black = pack([0, 0, 0]);
+  const white = pack([255, 255, 255]);
+  expect(blendPacked(white, black, 0)).toBe(white >>> 0);
+  expect(blendPacked(white, black, 1)).toBe(black >>> 0);
+  expect(blendPacked(white, black, 0.5)).toBe(pack([128, 128, 128]) >>> 0);
+  expect(blendPacked(0, white, 0.5)).toBe(0);
+});

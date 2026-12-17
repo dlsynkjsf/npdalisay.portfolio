@@ -1,16 +1,14 @@
 html.game, html.game body { overflow: hidden; }
-/* ---------- world ---------- */
 .world { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: var(--ink); }
-.world-canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+.world-canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; transform: scale(1.04); filter: blur(2px) saturate(.82) brightness(.94); }
 .hit-flash { position: absolute; inset: 0; background: var(--paper-raised); opacity: 0; pointer-events: none; }
 .world.is-hit .world-canvas { animation: shake 420ms steps(1) 1; }
 .world.is-hit .hit-flash { animation: flash 420ms steps(2) 1; }
 @keyframes shake { 0% { translate: 0 0 } 12% { translate: -12px 6px } 25% { translate: 10px -8px } 38% { translate: -8px -4px } 50% { translate: 8px 6px } 62% { translate: -6px 3px } 75% { translate: 4px -2px } 88% { translate: -2px 2px } 100% { translate: 0 0 } }
 @keyframes flash { 0% { opacity: .9 } 50% { opacity: .5 } 100% { opacity: 0 } }
 .page { position: relative; z-index: 2; transition: translate 360ms steps(6), opacity 360ms steps(6); }
-html.game .page { translate: 0 -110vh; opacity: 0; pointer-events: none; }
-html.game .hud { display: none; }
-@media (prefers-reduced-motion: reduce) {
+html.game .page { translate: 0 -110vh; opacity: 0; pointer-events: none; transition: none; }
+:where(html[data-motion='reduced']) {
   .page { transition: none; }
 }
 /* game ui */
@@ -19,36 +17,66 @@ html.game .hud { display: none; }
 .score-hud .lab { font: 500 15px/1 var(--font-menu); letter-spacing: .08em; color: var(--oxide-soft); }
 .score-hud .num { font: 400 40px/1 var(--font-title); letter-spacing: .06em; text-align: right; }
 .game-ui .exit { position: absolute; top: var(--s5); left: var(--s5); }
-.game-hint { position: absolute; left: 0; right: 0; top: 24%; text-align: center; margin: 0; font: 600 22px/1 var(--font-menu); color: var(--paper-raised); text-shadow: 2px 0 var(--ink), -2px 0 var(--ink), 0 2px var(--ink), 0 -2px var(--ink), 4px 4px 0 var(--oxide-dark); letter-spacing: .06em; text-transform: uppercase; }
-.game-hint::before, .game-hint::after { content: '▶'; color: var(--oxide-soft); margin-inline: var(--s3); }
-@media (prefers-reduced-motion: no-preference) {
-  .game-hint { animation: blink 1.2s steps(1) infinite; }
+.game-hint { display: grid; gap: var(--s3); pointer-events: none; position: absolute; left: 0; right: 0; top: 24%; text-align: center; margin: 0; font: 600 clamp(16px, 3vw, 22px)/1 var(--font-menu); color: var(--paper-raised); text-shadow: 2px 0 var(--ink), -2px 0 var(--ink), 0 2px var(--ink), 0 -2px var(--ink), 4px 4px 0 var(--oxide-dark); letter-spacing: .06em; text-transform: uppercase; }
+.game-ui .duck {
+  position: absolute; right: var(--s5); bottom: max(20px, env(safe-area-inset-bottom));
+  min-height: 52px; background: var(--paper-raised); color: var(--ink);
+  touch-action: none; user-select: none; -webkit-touch-callout: none;
 }
-.game-over { display: none; position: absolute; left: 50%; top: 40%; translate: -50% 0; flex-direction: column; align-items: center; gap: var(--s3); background: var(--paper-raised); padding: var(--s5) var(--s7); box-shadow: var(--notch), 8px 8px 0 0 var(--oxide-dark); margin: var(--b); text-align: center; }
-.game-over b { font: 400 64px/1 var(--font-title); color: var(--oxide); text-shadow: 3px 3px 0 var(--ink); letter-spacing: .04em; }
-.game-over span { font: 500 17px/1 var(--font-menu); text-transform: uppercase; }
-.game-over.on { display: flex; }
-html.game .game-btn, html.game .hud-persistent, html.game .dock-controller { display: none; }
-/* world pushed back */
-.world-canvas { transform-origin: center; transform: scale(1.04); filter: blur(2.5px) saturate(.78) brightness(.9); }
-.world-scrim { position: absolute; inset: 0; background: rgba(23,24,23,.2); pointer-events: none; }
-@media (prefers-reduced-motion: no-preference) {
+.game-ui .duck span { color: var(--oxide); }
+.game-ui .duck:active { background: var(--blue-grey); }
+.world.is-hit :is(.game-hint, .duck) { display: none; }
+@media (max-height: 500px) {
+  .game-hint { top: 30%; font-size: 16px; gap: 4px; }
+  .game-ui .duck { bottom: 8px; min-height: 44px; padding-block: 4px; }
+}
+:where(html[data-motion='full']) {
+  .game-hint { animation: hide-hint 3s steps(1) forwards; }
+}
+@keyframes hide-hint { to { opacity: 0; } }
+.game-over { width: min(420px, calc(100% - 48px)); display: none; position: absolute; left: 50%; top: 40%; translate: -50% 0; flex-direction: column; align-items: center; gap: var(--s3); background: var(--paper-raised); padding: var(--s5) var(--s4); box-shadow: var(--notch), 8px 8px 0 0 var(--oxide-dark); margin: var(--b); text-align: center; }
+.game-over b { font: 400 clamp(38px, 12vw, 64px)/1 var(--font-title); color: var(--oxide); text-shadow: 3px 3px 0 var(--ink); letter-spacing: .04em; }
+.game-over span { font: 500 clamp(14px, 4vw, 17px)/1.2 var(--font-menu); text-transform: uppercase; }
+.world.is-hit .game-over { display: flex; }
+/* Dim the background until game mode starts. */
+.world-scrim { position: absolute; inset: 0; background: rgba(23,24,23,.14); pointer-events: none; }
+:where(html[data-motion='full']) {
   .world-canvas { transition: filter 420ms steps(5), transform 420ms steps(5); }
   .world-scrim { transition: opacity 420ms steps(5); }
 }
 .world[data-game] .world-canvas { filter: none; transform: none; }
 .world[data-game] .world-scrim { opacity: 0; }
-.world-canvas { filter: blur(2px) saturate(.82) brightness(.94); }
-.world-scrim { background: rgba(23,24,23,.14); }
-html.game .sdock { display: none; }
 .game-ui :focus-visible { outline-color: var(--paper-raised); }
-/* I8 · reduced motion: no collision shake/flash (the blur is a static separation layer, kept on purpose) */
-@media (prefers-reduced-motion: reduce) {
+/* Skip hit feedback when motion changes mid-run. */
+:where(html[data-motion='reduced']) {
   .world.is-hit .world-canvas, .world.is-hit .hit-flash { animation: none; }
 }
-/* M1 · game HUD on small phones: Exit and SCORE never overlap */
+/* Keep Exit clear of the score on small screens. */
 @media (max-width: 420px) {
   .score-hud { top: var(--s3); right: var(--s3); padding: var(--s2) var(--s3); gap: 2px var(--s3); }
   .score-hud .num { font-size: 28px; }
   .game-ui .exit { top: var(--s3); left: var(--s3); }
+}
+/* Exit: oxide button with a light notched border and drop so it reads on the dark game scene. */
+.game-ui .exit {
+  gap: var(--s3); padding: var(--s2) var(--s5) var(--s2) var(--s3);
+  background: var(--oxide); color: var(--paper-raised);
+  box-shadow: inset 0 4px 0 0 #a8463f, inset 0 -4px 0 0 var(--oxide-dark),
+    0 -4px 0 0 var(--paper-raised), 0 4px 0 0 var(--paper-raised), -4px 0 0 0 var(--paper-raised), 4px 0 0 0 var(--paper-raised),
+    0 12px 0 0 var(--oxide-dark);
+}
+.game-ui .exit:hover { background: #a03d37; }
+.game-ui .exit:active { translate: 0 4px; box-shadow: inset 0 -4px 0 0 var(--oxide-dark), 0 -4px 0 0 var(--paper-raised), 0 4px 0 0 var(--paper-raised), -4px 0 0 0 var(--paper-raised), 4px 0 0 0 var(--paper-raised), 0 8px 0 0 var(--oxide-dark); }
+.game-ui .exit .key { margin: 0; }
+/* Coin pop: each 100 points, a coin and the milestone drop out from under the score box. */
+.score-pop { position: absolute; right: var(--s4); top: 100%; display: flex; align-items: center; gap: 10px; font: 400 44px/1 var(--font-title); letter-spacing: .04em; color: var(--paper-raised); text-shadow: 2px 0 var(--ink), -2px 0 var(--ink), 0 2px var(--ink), 0 -2px var(--ink), 3px 3px 0 var(--oxide-dark); opacity: 0; pointer-events: none; }
+.score-pop::before { content: ''; width: 18px; height: 24px; background: var(--paper-raised); box-shadow: inset -4px 0 0 var(--oxide-soft), 0 0 0 3px var(--ink); }
+@keyframes coin-pop {
+  0% { translate: 0 0; opacity: 1; }
+  15% { translate: 0 8px; }
+  70% { translate: 0 14px; opacity: 1; }
+  100% { translate: 0 20px; opacity: 0; }
+}
+:where(html[data-motion='full']) {
+  .score-pop.on { animation: coin-pop 900ms steps(6) forwards; }
 }

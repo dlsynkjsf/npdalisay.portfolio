@@ -42,14 +42,15 @@ export function StageSelectSection() {
     order,
     project,
     popping,
-    grid,
-    cycle,
-    featureFromCard,
+    cycle: cycleStage,
+    feature,
     briefingOpen,
     openBriefing,
     closeBriefing,
-    onBriefingClosed,
   } = useStageSelectViewModel();
+  const grid = useRef<HTMLDivElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  const refocus = useRef<'prev' | 'next' | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
 
@@ -62,6 +63,21 @@ export function StageSelectSection() {
     }
     if (!briefingOpen && el.open) el.close();
   }, [briefingOpen]);
+
+  function cycle(delta: number) {
+    refocus.current = delta > 0 ? 'next' : 'prev';
+    cycleStage(delta);
+  }
+
+  // The featured card remounts after a swap. Restore focus on the equivalent arrow.
+  useEffect(() => {
+    const arrow = refocus.current;
+    if (!arrow) return;
+    refocus.current = null;
+    grid.current
+      ?.querySelector<HTMLButtonElement>('.stage.f .stage-arrow.' + arrow)
+      ?.focus();
+  }, [project]);
 
   const onGridKey = (event: KeyboardEvent) => {
     if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
@@ -132,7 +148,12 @@ export function StageSelectSection() {
               </span>
             );
             return featured ? (
-              <div key={p.number} className={className} aria-current="true">
+              <div
+                key={p.number}
+                className={className}
+                aria-current="true"
+                data-boot-item
+              >
                 {art}
                 {foot}
                 <small className="stage-sub">{p.subtitle}</small>
@@ -140,7 +161,8 @@ export function StageSelectSection() {
                   type="button"
                   className="btn primary view"
                   aria-haspopup="dialog"
-                  onClick={(event) => openBriefing(event.currentTarget)}
+                  ref={opener}
+                  onClick={openBriefing}
                 >
                   ▶ View briefing
                 </button>
@@ -150,8 +172,12 @@ export function StageSelectSection() {
                 key={p.number}
                 type="button"
                 className={className}
+                data-boot-item
                 aria-label={`Feature ${p.title}, stage ${p.number}`}
-                onClick={() => featureFromCard(i)}
+                onClick={() => {
+                  refocus.current = 'next';
+                  feature(i);
+                }}
               >
                 {art}
                 {foot}
@@ -164,12 +190,15 @@ export function StageSelectSection() {
         ref={dialog}
         className="brief-dialog"
         aria-label={`Stage briefing: ${project.title}`}
-        onClose={onBriefingClosed}
+        onClose={() => {
+          closeBriefing();
+          opener.current?.focus();
+        }}
       >
         {briefingOpen && (
           <div className="modal-card">
             <ArcadeWindow
-              title={`Stage Briefing · ${stageLabel(project.number)}`}
+              title={`${stageLabel(project.number)} Briefing`}
               tone="ink"
               className="briefing"
               aside={

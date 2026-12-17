@@ -7,13 +7,8 @@ test('stage labels', () => {
   expect(stageLabel('05')).toBe('Stage 05');
 });
 
-test('public when a repository exists', () => {
-  expect(
-    projectAccess({
-      repositoryUrl: 'https://example.com/repo',
-      status: 'Private',
-    }),
-  ).toEqual({
+test('public', () => {
+  expect(projectAccess({ status: 'Public' })).toEqual({
     kind: 'public',
     label: 'Public',
   });
@@ -26,11 +21,16 @@ test('nda', () => {
   });
 });
 
-test('private otherwise', () => {
+test('private', () => {
   expect(projectAccess({ status: 'Private' })).toEqual({
     kind: 'private',
     label: 'Private',
   });
+});
+
+test('public projects link a repository', () => {
+  for (const project of projects)
+    if (project.status === 'Public') expect(project.repositoryUrl).toBeTruthy();
 });
 
 test('matches the data', () => {

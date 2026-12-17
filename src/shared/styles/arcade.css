@@ -42,16 +42,11 @@
   box-shadow: var(--pixel-notch-shadow);
 }
 
-@media (prefers-reduced-motion: no-preference) {
+:where(html[data-motion='full']) {
   .arcade-button {
     transition: translate 90ms steps(2), box-shadow 90ms steps(2);
   }
 }
-
-
-
-
-
 
 .click-sparks {
   display: block;
