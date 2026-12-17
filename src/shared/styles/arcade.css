@@ -1,0 +1,59 @@
+
+:root {
+  --pixel-notch-shadow:
+    0 calc(-1 * var(--press-depth)) 0 0 var(--ink),
+    0 var(--press-depth) 0 0 var(--ink),
+    calc(-1 * var(--press-depth)) 0 0 0 var(--ink),
+    var(--press-depth) 0 0 0 var(--ink);
+}
+
+.pixel-notch {
+  box-shadow: var(--pixel-notch-shadow);
+}
+
+.pixel-panel {
+  background: var(--paper-raised);
+  box-shadow:
+    inset 0 0 0 var(--press-depth) var(--paper-deep),
+    var(--pixel-notch-shadow),
+    calc(var(--press-depth) * 2) calc(var(--press-depth) * 3) 0 0 var(--oxide-dark);
+}
+
+.arcade-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  padding: 0.55em 1.1em;
+  cursor: pointer;
+  font: 500 1rem/1 var(--font-menu), sans-serif;
+  color: var(--ink);
+  background: var(--paper-raised);
+  box-shadow:
+    var(--pixel-notch-shadow),
+    var(--press-depth) calc(var(--press-depth) * 2) 0 0 var(--ink);
+}
+
+.arcade-button:is(:active, [data-pressed]) {
+  translate: var(--press-depth) var(--press-depth);
+  box-shadow: var(--pixel-notch-shadow);
+}
+
+:where(html[data-motion='full']) {
+  .arcade-button {
+    transition: translate 90ms steps(2), box-shadow 90ms steps(2);
+  }
+}
+
+.click-sparks {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 90;
+  pointer-events: none;
+  image-rendering: pixelated;
+}

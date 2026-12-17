@@ -1,13 +1,88 @@
+import type { SectionId } from '@/src/shared/models/sections';
+
+export type ZoneId = 'street' | 'shop' | 'server' | 'campus' | 'map' | 'save';
+
+export const sectionTitles = {
+  about: { game: 'Meet Player One', plain: 'About me' },
+  skills: { game: 'Item shop', plain: 'Skills & tools' },
+  party: { game: 'Choose your party', plain: 'The AI I work with' },
+  quests: { game: 'World map', plain: 'Education & experience' },
+  education: { game: 'Academy', plain: 'Education' },
+  experience: { game: 'Missions', plain: 'Experience' },
+  projects: { game: 'Stage select', plain: 'Projects' },
+  contact: { game: 'Save game', plain: 'Get in touch' },
+} satisfies Record<Exclude<SectionId, 'top'>, { game: string; plain: string }>;
+
+export type PartyId = 'claude' | 'openai' | 'copilot' | 'gemini' | 'paseo';
+
+export type PartyMember = { id: PartyId; name: string; via?: string; role: string; line: string };
+
+export const party: PartyMember[] = [
+  {
+    id: 'claude',
+    name: 'Claude',
+    via: 'Claude Code',
+    role: 'Main coder',
+    line: 'My main coding partner, building and refactoring in the terminal.',
+  },
+  {
+    id: 'openai',
+    name: 'ChatGPT',
+    via: 'Codex',
+    role: 'Researcher',
+    line: 'Where I send research: digging through docs and comparing options.',
+  },
+  {
+    id: 'copilot',
+    name: 'GitHub Copilot',
+    role: 'Backup',
+    line: 'The backup when I want a second agent on the job.',
+  },
+  {
+    id: 'gemini',
+    name: 'Gemini',
+    role: 'Everyday sidekick',
+    line: 'Quick everyday questions and the small stuff.',
+  },
+];
+
+export const commandCenter: PartyMember = {
+  id: 'paseo',
+  name: 'Paseo',
+  role: 'Command center',
+  line: 'The agent orchestrator I run my coding agents from: one console for Claude Code, Codex, and Copilot.',
+};
+
+export const heroCopy = {
+  fullName: 'Nikolas Josef Dalisay',
+  ledeBefore: "I'm a ",
+  ledeStrong: 'full-stack developer',
+  ledeAfter: ' and Computer Science student building secure, human-centered products from interface to infrastructure.',
+  ribbonBoxed: 'Full-Stack',
+  ribbonRest: 'Developer',
+  credit: '© Nikolas Josef Dalisay 2026',
+  start: 'Press Start',
+  motto: 'Define, align, streamline, refine.',
+};
+
 export const personal = {
-  name: 'Nikolas Josef P. Dalisay',
-  shortName: 'Nikolas Dalisay',
+  name: 'Nikolas Josef Dalisay',
   role: 'Full-Stack Developer',
   email: 'npdalisay@gmail.com',
   location: 'Bulacan, Philippines',
   availability: 'Available for opportunities!',
   linkedin: 'https://www.linkedin.com/in/npdalisay/',
   github: 'https://github.com/dlsynkjsf',
-  resume: '/assets/Dalisay, Nikolas Josef - Resume.pdf',
+  resume: '/assets/Dalisay-Nikolas-Josef-P-Resume.pdf',
+};
+
+/** Short descriptions for the About menu. */
+export const aboutMenu = {
+  profile: 'I build projects and play games.',
+  motto: 'Always take that step, then refine and fix it in the process.',
+  resume: 'A senior student putting myself out there.',
+  lookingFor: ['Full-stack', 'Freelance', 'Internship / OJT', 'Data science', 'QA'],
+  portrait: '/assets/profile/portrait-halftone.png',
 };
 
 export const aboutCopy = [
@@ -23,7 +98,7 @@ export const skillGroups = [
   },
   {
     label: 'Frameworks & Runtime',
-    skills: ['React', 'Node.js', 'Spring Boot', 'Flutter', 'Tailwind CSS'],
+    skills: ['React', 'Node.js', 'Spring Boot', 'Flutter', 'Tailwind CSS', 'Vite', 'Motion', 'Apache Airflow'],
   },
   {
     label: 'Cloud, Data & DevOps',
@@ -40,23 +115,26 @@ export const education = [
     period: '2023 — Present',
     school: 'University of Santo Tomas',
     program: 'Bachelor of Science in Computer Science (Data Science Track)',
-    detail: 'Current GWA: 1.179 · DOST Merit Scholar',
+    /** Quest-log label. */
+    short: 'BS Computer Science',
+    highlights: ['Cumulative GWA: 1.28', 'DOST Merit Scholar'],
   },
   {
     period: '2023',
     school: 'Immaculate Conception Child Development Center, Inc.',
     program: 'Science, Technology, Engineering, and Mathematics',
-    detail: 'With High Honors',
+    short: 'STEM Track',
+    highlights: ['With High Honors'],
   },
 ];
 
 export const experience = [
   {
-    period: 'Sept 2026 — Present',
+    period: 'Sept — Dec 2026',
     role: 'Full-Stack Developer Intern',
     organization: 'Alphaexplora IT Services',
     detail:
-      'Currently developing high-performance full-stack applications by integrating React UIs with Node.js REST APIs and PostgreSQL.',
+      'Developed high-performance full-stack applications by integrating React UIs with Node.js REST APIs and PostgreSQL.',
   },
   {
     period: 'May — Aug 2026',
@@ -68,21 +146,21 @@ export const experience = [
   {
     period: 'Aug 2026 — Present',
     role: 'Auditor',
-    organization: 'Computer Science Society · UST',
+    organization: 'UST Computer Science Society',
     detail:
       'Audits financial records, event budgets, and expenditure reports to maintain transparency and compliance with university guidelines.',
   },
   {
     period: 'Aug 2025 — May 2026',
     role: '3rd-Year Level Representative',
-    organization: 'Computer Science Society · UST',
+    organization: 'UST Computer Science Society',
     detail:
       'Represented student concerns and led departmental initiatives including CodeSprint, the CS Research Colloquium, and OlympiCSS.',
   },
   {
     period: 'Sep 2024 — May 2025',
     role: 'Executive Associate',
-    organization: 'Computer Science Society · UST',
+    organization: 'UST Computer Science Society',
     detail:
       'Supported student advocacy and coordinated planning, logistics, and delivery for batch-wide academic events.',
   },
@@ -98,7 +176,8 @@ export type Project = {
   role: string;
   approach: string;
   outcome: string;
-  status: 'Private' | 'NDA';
+  /** Who can see the code: Public needs a public `repositoryUrl`. Drives the stage chip. */
+  status: 'Public' | 'Private' | 'NDA';
   accessNote?: string;
   image?: string;
   imageFocus?: 'word-tiles';
@@ -122,7 +201,7 @@ export const projects: Project[] = [
       'Combine audio-visual feature extraction with multi-modal analysis, then evaluate micro-temporal inconsistencies against biologically grounded speech behavior.',
     outcome:
       'Research and implementation are ongoing. Evaluation metrics, findings, and publication details will be added as the study progresses.',
-    status: 'Private',
+    status: 'Public',
     image: '/assets/projects/seepat-cover.webp',
     repositoryUrl: 'https://github.com/dlsynkjsf/SeePAT',
   },
@@ -158,7 +237,7 @@ export const projects: Project[] = [
       'Modeled the data warehouse using the Kimball dimensional methodology and architected a fully containerized environment using Docker Compose and PostgreSQL.',
     outcome:
       'Successfully delivered a unified data system with a highly scalable, containerized architecture that ensures consistent deployment.',
-    status: 'Private',
+    status: 'Public',
     image: '/assets/projects/shopzada-cover.png',
     repositoryUrl: 'https://github.com/dlsynkjsf/dwh_finalproject_3csd_group_octobots',
     websiteUrl: 'https://app.powerbi.com/links/XN4sIE0wZC?ctid=2840082d-702c-4fb1-9885-abddd1ddaa1e&pbi_source=linkShare',
@@ -177,7 +256,7 @@ export const projects: Project[] = [
       'Implemented the Dart game model and controller for word selection, guess input and length validation, letter evaluation, keyboard feedback, win/loss detection, and game resets.',
     outcome:
       'Delivered the complete core Wordle-style gameplay, which the team extended with Firebase accounts and persistent XP and level tracking for the final project.',
-    status: 'Private',
+    status: 'Public',
     image: '/assets/projects/termguessr-cover.png',
     imageFocus: 'word-tiles',
     repositoryUrl: 'https://github.com/dlsynkjsf/mobprog_group5_finalproj/',
@@ -196,7 +275,7 @@ export const projects: Project[] = [
       'Leveraged JavaScript and Tailwind CSS for rapid frontend development, integrating with Supabase to manage and retrieve location and amenity data seamlessly.',
     outcome:
       'Prototyped and delivered a highly responsive, centralized platform during the hackathon, providing a valuable tool for pet owners.',
-    status: 'Private',
+    status: 'Public',
     image: '/assets/projects/boneappetite-cover.webp',
     repositoryUrl: 'https://github.com/crstntaro/SajaBoysRepo',
     websiteUrl: 'https://crstntaro.github.io/SajaBoysRepo/',

@@ -29,6 +29,7 @@ next-env.d.ts
 # Tests and coverage
 /coverage/
 /playwright-report/
+/.playwright-cli/
 /test-results/
 
 # Local environment files and secrets

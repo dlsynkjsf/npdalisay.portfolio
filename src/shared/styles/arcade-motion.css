@@ -1,0 +1,49 @@
+/* ---------- arcade motion: screen boot-ins, select flashes, menu cursors, typewriter caret ---------- */
+/* The root motion setting follows the device unless the visitor overrides it. */
+
+:root {
+  /* A 4 × 7 art-pixel ▶ drawn in 2px steps, for menu cursors built from a pseudo-element. */
+  --px-arrow: polygon(0 0, 2px 0, 2px 2px, 4px 2px, 4px 4px, 6px 4px, 6px 6px, 8px 6px, 8px 8px, 6px 8px, 6px 10px, 4px 10px, 4px 12px, 2px 12px, 2px 14px, 0 14px);
+}
+
+/* A CRT tube warming up: a bright dot, a scan line, then the full picture. */
+@keyframes crt-on {
+  0% { clip-path: inset(50% 50% 50% 50%); filter: brightness(1.8); }
+  35% { clip-path: inset(calc(50% - 2px) 0 calc(50% - 2px) 0); filter: brightness(1.8); }
+  100% { clip-path: inset(-48px); filter: none; }
+}
+@keyframes banner-slam {
+  0% { translate: -56px 0; opacity: 0; }
+  60% { translate: 6px 0; opacity: 1; }
+  100% { translate: 0 0; }
+}
+/* Two quick flashes for a fresh selection; with steps(1) each quarter holds its value. */
+@keyframes sel-flash {
+  0%, 50% { filter: brightness(1.28); }
+  25%, 75%, 100% { filter: none; }
+}
+/* Idle hop: still most of the cycle, one small jump near the end. */
+@keyframes hop {
+  0%, 86%, 100% { translate: 0 0; }
+  90% { translate: 0 -4px; }
+  95% { translate: 0 -2px; }
+}
+
+/* Typewriter text (TypeText): the untyped rest keeps its space so boxes never resize while typing. */
+.type-rest { visibility: hidden; }
+.type-caret { display: inline-block; position: relative; width: 0; height: 1em; vertical-align: -0.12em; }
+.type-caret::after { content: ''; position: absolute; left: 1px; top: 0; width: .5em; height: 1em; background: currentColor; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Screen boot-ins (useScreenBoot). Pending items stay focusable; opacity only hides them until their screen boots. */
+  [data-boot='pending'] [data-boot-item] { opacity: 0; }
+}
+:where(html[data-motion='full']) {
+  [data-boot='on'] [data-boot-item] { animation: crt-on 300ms steps(6) calc(60ms + var(--boot-i, 0) * 80ms) backwards; }
+  [data-boot='on'] .title-slab[data-boot-item] { animation: banner-slam 240ms steps(4) calc(var(--boot-i, 0) * 80ms) backwards; }
+}
+
+@keyframes ring { 50% { box-shadow: var(--notch), 0 0 0 6px var(--oxide-soft), 4px 6px 0 0 var(--oxide-dark); } }
+@keyframes stage-pop { from { clip-path: inset(0 100% 0 0); filter: brightness(1.7); } 60% { filter: brightness(1.35); } to { clip-path: inset(-20px); filter: none; } }
+@keyframes slab-in { from { translate: -140% 0; opacity: 0; } }
+@keyframes slab-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
